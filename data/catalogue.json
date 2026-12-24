@@ -1,0 +1,1191 @@
+{
+ "schema": 1,
+ "checked": "2026-12-24",
+ "statusMeaning": {
+  "verified": "Read directly from the linked source on the checked date. For speeds, a published result submitted by the community, not measured by us.",
+  "estimated": "Calculated or judged by us from the linked source.",
+  "unknown": "No source found. The app must say so and must not fill the gap."
+ },
+ "sources": {
+  "cuda": "https://github.com/ggml-org/llama.cpp/discussions/15013",
+  "rocm": "https://github.com/ggml-org/llama.cpp/discussions/15021",
+  "vulkan": "https://github.com/ggml-org/llama.cpp/discussions/10879",
+  "apple": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+  "nvidia4060": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4060-4060ti/",
+  "llamaArch": "https://github.com/ggml-org/llama.cpp/blob/master/src/llama-arch.cpp",
+  "referenceModel": "https://huggingface.co/TheBloke/Llama-2-7B-GGUF/tree/main"
+ },
+ "reference": {
+  "model": "Llama 2 7B Q4_0",
+  "fileBytes": { "value": 3825807040, "status": "verified", "source": "referenceModel" },
+  "parameters": { "value": 6740000000, "status": "verified", "source": "apple" },
+  "note": "All device speeds are for this model, 512-token prompt and 128 generated tokens, flash attention off for NVIDIA and AMD."
+ },
+ "models": [
+  {
+   "id": "qwen3.5-2b",
+   "name": "Qwen3.5 2B",
+   "publisher": "Qwen",
+   "released": { "value": "2026-02-28", "status": "estimated", "source": "card", "note": "Creation date of the publisher's repository, used as a stand-in for the release date." },
+   "licence": { "value": "apache-2.0", "status": "verified", "source": "card" },
+   "architecture": { "value": "qwen35", "status": "verified", "source": "file" },
+   "quantisation": { "value": "Q4_K_M", "status": "verified", "source": "file" },
+   "parameters": { "value": 1881825088, "status": "verified", "source": "file" },
+   "activeParameters": { "value": 1881825088, "status": "estimated", "source": "file" },
+   "fileBytes": { "value": 1280835840, "status": "verified", "source": "file" },
+   "visionBytes": { "value": 668227264, "status": "verified", "source": "vision" },
+   "maxContext": { "value": 262144, "status": "verified", "source": "file" },
+   "cache": {
+    "fullLayers": { "value": 6, "status": "verified", "source": "file" },
+    "fullBytesPerToken": { "value": 12288, "status": "estimated", "source": "file" },
+    "slidingLayers": { "value": 0, "status": "verified", "source": "file" },
+    "slidingBytesPerToken": { "value": 0, "status": "estimated", "source": "file" },
+    "slidingWindow": { "value": null, "status": "verified", "source": "file" },
+    "fixedStateBytes": { "value": 18874368, "status": "estimated", "source": "file" }
+   },
+   "readBytesPerToken": { "value": 1280835840, "status": "estimated", "source": "file" },
+   "mixtureOfExperts": { "value": false, "status": "verified", "source": "file" },
+   "thinking": { "value": "off", "status": "verified", "source": "card" },
+   "runtimes": {
+    "llama.cpp": { "value": true, "status": "verified", "source": "llamaArch", "note": "Architecture name is registered in the source. Not run by us." },
+    "ollama": { "value": "qwen3.5:2b", "status": "verified", "source": "ollama", "note": "Tag exists. Its file may differ in size from the one listed here." },
+    "lmStudio": { "value": null, "status": "unknown", "source": null }
+   },
+   "tasks": {
+    "chat": {
+     "level": { "value": "partial", "status": "estimated", "source": "card" },
+     "quote": "the intended use cases are prototyping, task-specific fine-tuning, and other research or development purposes"
+    },
+    "coding": {
+     "level": { "value": "partial", "status": "estimated", "source": "card" },
+     "quote": "across reasoning, coding, agents, and visual understanding benchmarks"
+    },
+    "documents": {
+     "level": { "value": "partial", "status": "estimated", "source": "card" },
+     "quote": "Context Length: 262,144 natively"
+    },
+    "images": {
+     "level": { "value": "partial", "status": "estimated", "source": "card" },
+     "quote": "across reasoning, coding, agents, and visual understanding benchmarks"
+    }
+   },
+   "sources": {
+    "file": "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/blob/f6d5376be1edb4d416d56da11e5397a961aca8ae/Qwen3.5-2B-Q4_K_M.gguf",
+    "card": "https://huggingface.co/Qwen/Qwen3.5-2B/blob/15852e8c16360a2fea060d615a32b45270f8a8fc/README.md",
+    "ollama": "https://ollama.com/library/qwen3.5/tags",
+    "vision": "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/blob/f6d5376be1edb4d416d56da11e5397a961aca8ae/mmproj-F16.gguf"
+   }
+  },
+  {
+   "id": "qwen3.5-4b",
+   "name": "Qwen3.5 4B",
+   "publisher": "Qwen",
+   "released": { "value": "2026-02-27", "status": "estimated", "source": "card", "note": "Creation date of the publisher's repository, used as a stand-in for the release date." },
+   "licence": { "value": "apache-2.0", "status": "verified", "source": "card" },
+   "architecture": { "value": "qwen35", "status": "verified", "source": "file" },
+   "quantisation": { "value": "Q4_K_M", "status": "verified", "source": "file" },
+   "parameters": { "value": 4205751296, "status": "verified", "source": "file" },
+   "activeParameters": { "value": 4205751296, "status": "estimated", "source": "file" },
+   "fileBytes": { "value": 2740937888, "status": "verified", "source": "file" },
+   "visionBytes": { "value": 672423616, "status": "verified", "source": "vision" },
+   "maxContext": { "value": 262144, "status": "verified", "source": "file" },
+   "cache": {
+    "fullLayers": { "value": 8, "status": "verified", "source": "file" },
+    "fullBytesPerToken": { "value": 32768, "status": "estimated", "source": "file" },
+    "slidingLayers": { "value": 0, "status": "verified", "source": "file" },
+    "slidingBytesPerToken": { "value": 0, "status": "estimated", "source": "file" },
+    "slidingWindow": { "value": null, "status": "verified", "source": "file" },
+    "fixedStateBytes": { "value": 50331648, "status": "estimated", "source": "file" }
+   },
+   "readBytesPerToken": { "value": 2740937888, "status": "estimated", "source": "file" },
+   "mixtureOfExperts": { "value": false, "status": "verified", "source": "file" },
+   "thinking": { "value": "on", "status": "verified", "source": "card" },
+   "runtimes": {
+    "llama.cpp": { "value": true, "status": "verified", "source": "llamaArch", "note": "Architecture name is registered in the source. Not run by us." },
+    "ollama": { "value": "qwen3.5:4b", "status": "verified", "source": "ollama", "note": "Tag exists. Its file may differ in size from the one listed here." },
+    "lmStudio": { "value": null, "status": "unknown", "source": null }
+   },
+   "tasks": {
+    "chat": {
+     "level": { "value": "partial", "status": "estimated", "source": "card", "note": "General instruction-tuned model. The card does not name this task." },
+     "quote": null
+    },
+    "coding": {
+     "level": { "value": "strong", "status": "estimated", "source": "card" },
+     "quote": "across reasoning, coding, agents, and visual understanding benchmarks"
+    },
+    "documents": {
+     "level": { "value": "partial", "status": "estimated", "source": "card" },
+     "quote": "Context Length: 262,144 natively"
+    },
+    "images": {
+     "level": { "value": "strong", "status": "estimated", "source": "card" },
+     "quote": "across reasoning, coding, agents, and visual understanding benchmarks"
+    }
+   },
+   "sources": {
+    "file": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/blob/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf",
+    "card": "https://huggingface.co/Qwen/Qwen3.5-4B/blob/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/README.md",
+    "ollama": "https://ollama.com/library/qwen3.5/tags",
+    "vision": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/blob/e87f176479d0855a907a41277aca2f8ee7a09523/mmproj-F16.gguf"
+   }
+  },
+  {
+   "id": "qwen3.5-9b",
+   "name": "Qwen3.5 9B",
+   "publisher": "Qwen",
+   "released": { "value": "2026-02-27", "status": "estimated", "source": "card", "note": "Creation date of the publisher's repository, used as a stand-in for the release date." },
+   "licence": { "value": "apache-2.0", "status": "verified", "source": "card" },
+   "architecture": { "value": "qwen35", "status": "verified", "source": "file" },
+   "quantisation": { "value": "Q4_K_M", "status": "verified", "source": "file" },
+   "parameters": { "value": 8953803264, "status": "verified", "source": "file" },
+   "activeParameters": { "value": 8953803264, "status": "estimated", "source": "file" },
+   "fileBytes": { "value": 5680522464, "status": "verified", "source": "file" },
+   "visionBytes": { "value": 918166080, "status": "verified", "source": "vision" },
+   "maxContext": { "value": 262144, "status": "verified", "source": "file" },
+   "cache": {
+    "fullLayers": { "value": 8, "status": "verified", "source": "file" },
+    "fullBytesPerToken": { "value": 32768, "status": "estimated", "source": "file" },
+    "slidingLayers": { "value": 0, "status": "verified", "source": "file" },
+    "slidingBytesPerToken": { "value": 0, "status": "estimated", "source": "file" },
+    "slidingWindow": { "value": null, "status": "verified", "source": "file" },
+    "fixedStateBytes": { "value": 50331648, "status": "estimated", "source": "file" }
+   },
+   "readBytesPerToken": { "value": 5108393184, "status": "estimated", "source": "file" },
+   "mixtureOfExperts": { "value": false, "status": "verified", "source": "file" },
+   "thinking": { "value": "on", "status": "verified", "source": "card" },
+   "runtimes": {
+    "llama.cpp": { "value": true, "status": "verified", "source": "llamaArch", "note": "Architecture name is registered in the source. Not run by us." },
+    "ollama": { "value": "qwen3.5:9b", "status": "verified", "source": "ollama", "note": "Tag exists. Its file may differ in size from the one listed here." },
+    "lmStudio": { "value": null, "status": "unknown", "source": null }
+   },
+   "tasks": {
+    "chat": {
+     "level": { "value": "partial", "status": "estimated", "source": "card", "note": "General instruction-tuned model. The card does not name this task." },
+     "quote": null
+    },
+    "coding": {
+     "level": { "value": "strong", "status": "estimated", "source": "card" },
+     "quote": "across reasoning, coding, agents, and visual understanding benchmarks"
+    },
+    "documents": {
+     "level": { "value": "partial", "status": "estimated", "source": "card" },
+     "quote": "Context Length: 262,144 natively"
+    },
+    "images": {
+     "level": { "value": "strong", "status": "estimated", "source": "card" },
+     "quote": "across reasoning, coding, agents, and visual understanding benchmarks"
+    }
+   },
+   "sources": {
+    "file": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/blob/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf",
+    "card": "https://huggingface.co/Qwen/Qwen3.5-9B/blob/c202236235762e1c871ad0ccb60c8ee5ba337b9a/README.md",
+    "ollama": "https://ollama.com/library/qwen3.5/tags",
+    "vision": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/blob/3885219b6810b007914f3a7950a8d1b469d598a5/mmproj-F16.gguf"
+   }
+  },
+  {
+   "id": "qwen3.8-27b",
+   "name": "Qwen3.8 27B",
+   "publisher": "Qwen",
+   "released": { "value": "2026-08-05", "status": "estimated", "source": "card", "note": "Creation date of the publisher's repository, used as a stand-in for the release date." },
+   "licence": { "value": "apache-2.0", "status": "verified", "source": "card" },
+   "architecture": { "value": "qwen35", "status": "verified", "source": "file" },
+   "quantisation": { "value": "UD-Q4_K_M", "status": "verified", "source": "file" },
+   "parameters": { "value": 27320697856, "status": "verified", "source": "file" },
+   "activeParameters": { "value": 27320697856, "status": "estimated", "source": "file" },
+   "fileBytes": { "value": 16564259744, "status": "verified", "source": "file" },
+   "visionBytes": { "value": 927607488, "status": "verified", "source": "vision" },
+   "maxContext": { "value": 262144, "status": "verified", "source": "file" },
+   "cache": {
+    "fullLayers": { "value": 16, "status": "verified", "source": "file" },
+    "fullBytesPerToken": { "value": 65536, "status": "estimated", "source": "file" },
+    "slidingLayers": { "value": 0, "status": "verified", "source": "file" },
+    "slidingBytesPerToken": { "value": 0, "status": "estimated", "source": "file" },
+    "slidingWindow": { "value": null, "status": "verified", "source": "file" },
+    "fixedStateBytes": { "value": 150994944, "status": "estimated", "source": "file" }
+   },
+   "readBytesPerToken": { "value": 15806028704, "status": "estimated", "source": "file" },
+   "mixtureOfExperts": { "value": false, "status": "verified", "source": "file" },
+   "thinking": { "value": "on", "status": "verified", "source": "card" },
+   "runtimes": {
+    "llama.cpp": { "value": true, "status": "verified", "source": "llamaArch", "note": "Architecture name is registered in the source. Not run by us." },
+    "ollama": { "value": "qwen3.8:27b", "status": "verified", "source": "ollama", "note": "Tag exists. Its file may differ in size from the one listed here." },
+    "lmStudio": { "value": null, "status": "unknown", "source": null }
+   },
+   "tasks": {
+    "chat": {
+     "level": { "value": "partial", "status": "estimated", "source": "card", "note": "General instruction-tuned model. The card does not name this task." },
+     "quote": null
+    },
+    "coding": {
+     "level": { "value": "strong", "status": "estimated", "source": "card" },
+     "quote": "Comprehensive improvements across coding, professional work, research, and long-horizon agentic tasks"
+    },
+    "documents": {
+     "level": { "value": "partial", "status": "estimated", "source": "card" },
+     "quote": "Context Length: 262,144 natively"
+    },
+    "images": {
+     "level": { "value": "strong", "status": "estimated", "source": "card" },
+     "quote": "Native support for image and video understanding"
+    }
+   },
+   "sources": {
+    "file": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/blob/4af51b3542f775b0a8e4b310bfb3f17e01c306c9/Qwen3.8-27B-UD-Q4_K_M.gguf",
+    "card": "https://huggingface.co/Qwen/Qwen3.8-27B/blob/37561816e66b5b9153b1b64c10968c18c1e6f4a0/README.md",
+    "ollama": "https://ollama.com/library/qwen3.8/tags",
+    "vision": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/blob/4af51b3542f775b0a8e4b310bfb3f17e01c306c9/mmproj-F16.gguf"
+   }
+  },
+  {
+   "id": "qwen3.6-35b-a3b",
+   "name": "Qwen3.6 35B-A3B",
+   "publisher": "Qwen",
+   "released": { "value": "2026-04-15", "status": "estimated", "source": "card", "note": "Creation date of the publisher's repository, used as a stand-in for the release date." },
+   "licence": { "value": "apache-2.0", "status": "verified", "source": "card" },
+   "architecture": { "value": "qwen35moe", "status": "verified", "source": "file" },
+   "quantisation": { "value": "UD-Q4_K_M", "status": "verified", "source": "file" },
+   "parameters": { "value": 34660610688, "status": "verified", "source": "file" },
+   "activeParameters": { "value": 3454988928, "status": "estimated", "source": "file" },
+   "fileBytes": { "value": 22134528992, "status": "verified", "source": "file" },
+   "visionBytes": { "value": 899283680, "status": "verified", "source": "vision" },
+   "maxContext": { "value": 262144, "status": "verified", "source": "file" },
+   "cache": {
+    "fullLayers": { "value": 10, "status": "verified", "source": "file" },
+    "fullBytesPerToken": { "value": 20480, "status": "estimated", "source": "file" },
+    "slidingLayers": { "value": 0, "status": "verified", "source": "file" },
+    "slidingBytesPerToken": { "value": 0, "status": "estimated", "source": "file" },
+    "slidingWindow": { "value": null, "status": "verified", "source": "file" },
+    "fixedStateBytes": { "value": 62914560, "status": "estimated", "source": "file" }
+   },
+   "readBytesPerToken": { "value": 2637175776, "status": "estimated", "source": "file" },
+   "mixtureOfExperts": { "value": true, "status": "verified", "source": "file" },
+   "thinking": { "value": "on", "status": "verified", "source": "card" },
+   "runtimes": {
+    "llama.cpp": { "value": true, "status": "verified", "source": "llamaArch", "note": "Architecture name is registered in the source. Not run by us." },
+    "ollama": { "value": "qwen3.6:35b-a3b", "status": "verified", "source": "ollama", "note": "Tag exists. Its file may differ in size from the one listed here." },
+    "lmStudio": { "value": null, "status": "unknown", "source": null }
+   },
+   "tasks": {
+    "chat": {
+     "level": { "value": "partial", "status": "estimated", "source": "card", "note": "General instruction-tuned model. The card does not name this task." },
+     "quote": null
+    },
+    "coding": {
+     "level": { "value": "strong", "status": "estimated", "source": "card" },
+     "quote": "the model now handles frontend workflows and repository-level reasoning"
+    },
+    "documents": {
+     "level": { "value": "partial", "status": "estimated", "source": "card" },
+     "quote": "Context Length: 262,144 natively"
+    },
+    "images": {
+     "level": { "value": "partial", "status": "estimated", "source": "card" },
+     "quote": "Causal Language Model with Vision Encoder"
+    }
+   },
+   "sources": {
+    "file": "https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF/blob/a483e9e6cbd595906af30beda3187c2663a1118c/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf",
+    "card": "https://huggingface.co/Qwen/Qwen3.6-35B-A3B/blob/345d467b117d1fd5eda9b879a5988de9ae5f47a7/README.md",
+    "ollama": "https://ollama.com/library/qwen3.6/tags",
+    "vision": "https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF/blob/a483e9e6cbd595906af30beda3187c2663a1118c/mmproj-F16.gguf"
+   }
+  },
+  {
+   "id": "qwen3-coder-30b-a3b",
+   "name": "Qwen3-Coder 30B-A3B",
+   "publisher": "Qwen",
+   "released": { "value": "2025-07-31", "status": "estimated", "source": "card", "note": "Creation date of the publisher's repository, used as a stand-in for the release date." },
+   "licence": { "value": "apache-2.0", "status": "verified", "source": "card" },
+   "architecture": { "value": "qwen3moe", "status": "verified", "source": "file" },
+   "quantisation": { "value": "Q4_K_M", "status": "verified", "source": "file" },
+   "parameters": { "value": 30532122624, "status": "verified", "source": "file" },
+   "activeParameters": { "value": 3353032704, "status": "estimated", "source": "file" },
+   "fileBytes": { "value": 18556689568, "status": "verified", "source": "file" },
+   "visionBytes": { "value": null, "status": "verified", "source": "file", "note": "No vision file in this repository. Treated as text only." },
+   "maxContext": { "value": 262144, "status": "verified", "source": "file" },
+   "cache": {
+    "fullLayers": { "value": 48, "status": "verified", "source": "file" },
+    "fullBytesPerToken": { "value": 98304, "status": "estimated", "source": "file" },
+    "slidingLayers": { "value": 0, "status": "verified", "source": "file" },
+    "slidingBytesPerToken": { "value": 0, "status": "estimated", "source": "file" },
+    "slidingWindow": { "value": null, "status": "verified", "source": "file" },
+    "fixedStateBytes": { "value": 0, "status": "estimated", "source": "file" }
+   },
+   "readBytesPerToken": { "value": 1925569696, "status": "estimated", "source": "file" },
+   "mixtureOfExperts": { "value": true, "status": "verified", "source": "file" },
+   "thinking": { "value": "none", "status": "verified", "source": "card" },
+   "runtimes": {
+    "llama.cpp": { "value": true, "status": "verified", "source": "llamaArch", "note": "Architecture name is registered in the source. Not run by us." },
+    "ollama": { "value": "qwen3-coder:30b", "status": "verified", "source": "ollama", "note": "Tag exists. Its file may differ in size from the one listed here." },
+    "lmStudio": { "value": null, "status": "unknown", "source": null }
+   },
+   "tasks": {
+    "chat": {
+     "level": { "value": "none", "status": "estimated", "source": "card", "note": "No supporting statement found in the card." },
+     "quote": null
+    },
+    "coding": {
+     "level": { "value": "strong", "status": "estimated", "source": "card" },
+     "quote": "optimized for repository-scale understanding"
+    },
+    "documents": {
+     "level": { "value": "partial", "status": "estimated", "source": "card" },
+     "quote": "with native support for **256K** tokens"
+    },
+    "images": {
+     "level": { "value": "none", "status": "estimated", "source": "card", "note": "No supporting statement found in the card." },
+     "quote": null
+    }
+   },
+   "sources": {
+    "file": "https://huggingface.co/unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF/blob/b17cb02dd882d5b6ab62fc777ad2995f19668350/Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf",
+    "card": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/blob/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/README.md",
+    "ollama": "https://ollama.com/library/qwen3-coder/tags"
+   }
+  },
+  {
+   "id": "gemma-4-e2b",
+   "name": "Gemma 4 E2B",
+   "publisher": "google",
+   "released": { "value": "2026-03-02", "status": "estimated", "source": "card", "note": "Creation date of the publisher's repository, used as a stand-in for the release date." },
+   "licence": { "value": "apache-2.0", "status": "verified", "source": "card" },
+   "architecture": { "value": "gemma4", "status": "verified", "source": "file" },
+   "quantisation": { "value": "Q4_K_M", "status": "verified", "source": "file" },
+   "parameters": { "value": 4647450147, "status": "verified", "source": "file" },
+   "activeParameters": { "value": 2298639907, "status": "estimated", "source": "file" },
+   "fileBytes": { "value": 3106738272, "status": "verified", "source": "file" },
+   "visionBytes": { "value": 985654080, "status": "verified", "source": "vision" },
+   "maxContext": { "value": 131072, "status": "verified", "source": "file" },
+   "cache": {
+    "fullLayers": { "value": 3, "status": "verified", "source": "file" },
+    "fullBytesPerToken": { "value": 6144, "status": "estimated", "source": "file" },
+    "slidingLayers": { "value": 12, "status": "verified", "source": "file" },
+    "slidingBytesPerToken": { "value": 12288, "status": "estimated", "source": "file" },
+    "slidingWindow": { "value": 512, "status": "verified", "source": "file" },
+    "fixedStateBytes": { "value": 0, "status": "estimated", "source": "file" }
+   },
+   "readBytesPerToken": { "value": 1491931232, "status": "estimated", "source": "file" },
+   "mixtureOfExperts": { "value": false, "status": "verified", "source": "file" },
+   "thinking": { "value": "optional", "status": "verified", "source": "card" },
+   "runtimes": {
+    "llama.cpp": { "value": true, "status": "verified", "source": "llamaArch", "note": "Architecture name is registered in the source. Not run by us." },
+    "ollama": { "value": "gemma4:e2b", "status": "verified", "source": "ollama", "note": "Tag exists. Its file may differ in size from the one listed here." },
+    "lmStudio": { "value": null, "status": "unknown", "source": null }
+   },
+   "tasks": {
+    "chat": {
+     "level": { "value": "strong", "status": "estimated", "source": "card" },
+     "quote": "Power conversational interfaces for customer service, virtual assistants, or interactive applications"
+    },
+    "coding": {
+     "level": { "value": "strong", "status": "estimated", "source": "card" },
+     "quote": "well-suited for tasks like text generation, coding, and reasoning"
+    },
+    "documents": {
+     "level": { "value": "strong", "status": "estimated", "source": "card" },
+     "quote": "Generate concise summaries of a text corpus, research papers, or reports"
+    },
+    "images": {
+     "level": { "value": "strong", "status": "estimated", "source": "card" },
+     "quote": "Object detection, Document/PDF parsing, screen and UI understanding, chart comprehension"
+    }
+   },
+   "sources": {
+    "file": "https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF/blob/0314792d7f1f7e229411f620751375812bb9faf2/gemma-4-E2B-it-Q4_K_M.gguf",
+    "card": "https://huggingface.co/google/gemma-4-E2B-it/blob/4adf15748de9e1a0097b6274cee9c15836c41c37/README.md",
+    "ollama": "https://ollama.com/library/gemma4/tags",
+    "vision": "https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF/blob/0314792d7f1f7e229411f620751375812bb9faf2/mmproj-F16.gguf"
+   }
+  },
+  {
+   "id": "gemma-4-e4b",
+   "name": "Gemma 4 E4B",
+   "publisher": "google",
+   "released": { "value": "2026-03-02", "status": "estimated", "source": "card", "note": "Creation date of the publisher's repository, used as a stand-in for the release date." },
+   "licence": { "value": "apache-2.0", "status": "verified", "source": "card" },
+   "architecture": { "value": "gemma4", "status": "verified", "source": "file" },
+   "quantisation": { "value": "Q4_K_M", "status": "verified", "source": "file" },
+   "parameters": { "value": 7518069290, "status": "verified", "source": "file" },
+   "activeParameters": { "value": 4699497002, "status": "estimated", "source": "file" },
+   "fileBytes": { "value": 4977171584, "status": "verified", "source": "file" },
+   "visionBytes": { "value": 990372672, "status": "verified", "source": "vision" },
+   "maxContext": { "value": 131072, "status": "verified", "source": "file" },
+   "cache": {
+    "fullLayers": { "value": 4, "status": "verified", "source": "file" },
+    "fullBytesPerToken": { "value": 16384, "status": "estimated", "source": "file" },
+    "slidingLayers": { "value": 20, "status": "verified", "source": "file" },
+    "slidingBytesPerToken": { "value": 40960, "status": "estimated", "source": "file" },
+    "slidingWindow": { "value": 512, "status": "verified", "source": "file" },
+    "fixedStateBytes": { "value": 0, "status": "estimated", "source": "file" }
+   },
+   "readBytesPerToken": { "value": 3039403136, "status": "estimated", "source": "file" },
+   "mixtureOfExperts": { "value": false, "status": "verified", "source": "file" },
+   "thinking": { "value": "optional", "status": "verified", "source": "card" },
+   "runtimes": {
+    "llama.cpp": { "value": true, "status": "verified", "source": "llamaArch", "note": "Architecture name is registered in the source. Not run by us." },
+    "ollama": { "value": "gemma4:e4b", "status": "verified", "source": "ollama", "note": "Tag exists. Its file may differ in size from the one listed here." },
+    "lmStudio": { "value": null, "status": "unknown", "source": null }
+   },
+   "tasks": {
+    "chat": {
+     "level": { "value": "strong", "status": "estimated", "source": "card" },
+     "quote": "Power conversational interfaces for customer service, virtual assistants, or interactive applications"
+    },
+    "coding": {
+     "level": { "value": "strong", "status": "estimated", "source": "card" },
+     "quote": "well-suited for tasks like text generation, coding, and reasoning"
+    },
+    "documents": {
+     "level": { "value": "strong", "status": "estimated", "source": "card" },
+     "quote": "Generate concise summaries of a text corpus, research papers, or reports"
+    },
+    "images": {
+     "level": { "value": "strong", "status": "estimated", "source": "card" },
+     "quote": "Object detection, Document/PDF parsing, screen and UI understanding, chart comprehension"
+    }
+   },
+   "sources": {
+    "file": "https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/blob/bfc15c382204943c3a8fff0c750b94ae2364d7a3/gemma-4-E4B-it-Q4_K_M.gguf",
+    "card": "https://huggingface.co/google/gemma-4-E4B-it/blob/4ecc2ba63bcac23ba4a767fc87025b1450f84c9c/README.md",
+    "ollama": "https://ollama.com/library/gemma4/tags",
+    "vision": "https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/blob/bfc15c382204943c3a8fff0c750b94ae2364d7a3/mmproj-F16.gguf"
+   }
+  },
+  {
+   "id": "gemma-4-12b",
+   "name": "Gemma 4 12B",
+   "publisher": "google",
+   "released": { "value": "2026-05-23", "status": "estimated", "source": "card", "note": "Creation date of the publisher's repository, used as a stand-in for the release date." },
+   "licence": { "value": "apache-2.0", "status": "verified", "source": "card" },
+   "architecture": { "value": "gemma4", "status": "verified", "source": "file" },
+   "quantisation": { "value": "Q4_K_M", "status": "verified", "source": "file" },
+   "parameters": { "value": 11907350576, "status": "verified", "source": "file" },
+   "activeParameters": { "value": 11907350576, "status": "estimated", "source": "file" },
+   "fileBytes": { "value": 7121861440, "status": "verified", "source": "file" },
+   "visionBytes": { "value": 175115840, "status": "verified", "source": "vision" },
+   "maxContext": { "value": 262144, "status": "verified", "source": "file" },
+   "cache": {
+    "fullLayers": { "value": 8, "status": "verified", "source": "file" },
+    "fullBytesPerToken": { "value": 16384, "status": "estimated", "source": "file" },
+    "slidingLayers": { "value": 40, "status": "verified", "source": "file" },
+    "slidingBytesPerToken": { "value": 327680, "status": "estimated", "source": "file" },
+    "slidingWindow": { "value": 1024, "status": "verified", "source": "file" },
+    "fixedStateBytes": { "value": 0, "status": "estimated", "source": "file" }
+   },
+   "readBytesPerToken": { "value": 7121861440, "status": "estimated", "source": "file" },
+   "mixtureOfExperts": { "value": false, "status": "verified", "source": "file" },
+   "thinking": { "value": "optional", "status": "verified", "source": "card" },
+   "runtimes": {
+    "llama.cpp": { "value": true, "status": "verified", "source": "llamaArch", "note": "Architecture name is registered in the source. Not run by us." },
+    "ollama": { "value": "gemma4:12b", "status": "verified", "source": "ollama", "note": "Tag exists. Its file may differ in size from the one listed here." },
+    "lmStudio": { "value": null, "status": "unknown", "source": null }
+   },
+   "tasks": {
+    "chat": {
+     "level": { "value": "strong", "status": "estimated", "source": "card" },
+     "quote": "Power conversational interfaces for customer service, virtual assistants, or interactive applications"
+    },
+    "coding": {
+     "level": { "value": "strong", "status": "estimated", "source": "card" },
+     "quote": "well-suited for tasks like text generation, coding, and reasoning"
+    },
+    "documents": {
+     "level": { "value": "strong", "status": "estimated", "source": "card" },
+     "quote": "Generate concise summaries of a text corpus, research papers, or reports"
+    },
+    "images": {
+     "level": { "value": "strong", "status": "estimated", "source": "card" },
+     "quote": "Object detection, Document/PDF parsing, screen and UI understanding, chart comprehension"
+    }
+   },
+   "sources": {
+    "file": "https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/blob/fc034cfff751157913579611efad8462ac1be606/gemma-4-12b-it-Q4_K_M.gguf",
+    "card": "https://huggingface.co/google/gemma-4-12B-it/blob/43c9d014b231474fa7212dbb48a762566c2b255d/README.md",
+    "ollama": "https://ollama.com/library/gemma4/tags",
+    "vision": "https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/blob/fc034cfff751157913579611efad8462ac1be606/mmproj-F16.gguf"
+   }
+  },
+  {
+   "id": "gemma-4-26b-a4b",
+   "name": "Gemma 4 26B-A4B",
+   "publisher": "google",
+   "released": { "value": "2026-03-11", "status": "estimated", "source": "card", "note": "Creation date of the publisher's repository, used as a stand-in for the release date." },
+   "licence": { "value": "apache-2.0", "status": "verified", "source": "card" },
+   "architecture": { "value": "gemma4", "status": "verified", "source": "file" },
+   "quantisation": { "value": "UD-Q4_K_M", "status": "verified", "source": "file" },
+   "parameters": { "value": 25233142046, "status": "verified", "source": "file" },
+   "activeParameters": { "value": 3822527246, "status": "estimated", "source": "file" },
+   "fileBytes": { "value": 16947541728, "status": "verified", "source": "file" },
+   "visionBytes": { "value": 1193058784, "status": "verified", "source": "vision" },
+   "maxContext": { "value": 262144, "status": "verified", "source": "file" },
+   "cache": {
+    "fullLayers": { "value": 5, "status": "verified", "source": "file" },
+    "fullBytesPerToken": { "value": 20480, "status": "estimated", "source": "file" },
+    "slidingLayers": { "value": 25, "status": "verified", "source": "file" },
+    "slidingBytesPerToken": { "value": 204800, "status": "estimated", "source": "file" },
+    "slidingWindow": { "value": 1024, "status": "verified", "source": "file" },
+    "fixedStateBytes": { "value": 0, "status": "estimated", "source": "file" }
+   },
+   "readBytesPerToken": { "value": 3491552928, "status": "estimated", "source": "file" },
+   "mixtureOfExperts": { "value": true, "status": "verified", "source": "file" },
+   "thinking": { "value": "optional", "status": "verified", "source": "card" },
+   "runtimes": {
+    "llama.cpp": { "value": true, "status": "verified", "source": "llamaArch", "note": "Architecture name is registered in the source. Not run by us." },
+    "ollama": { "value": "gemma4:26b", "status": "verified", "source": "ollama", "note": "Tag exists. Its file may differ in size from the one listed here." },
+    "lmStudio": { "value": null, "status": "unknown", "source": null }
+   },
+   "tasks": {
+    "chat": {
+     "level": { "value": "strong", "status": "estimated", "source": "card" },
+     "quote": "Power conversational interfaces for customer service, virtual assistants, or interactive applications"
+    },
+    "coding": {
+     "level": { "value": "strong", "status": "estimated", "source": "card" },
+     "quote": "well-suited for tasks like text generation, coding, and reasoning"
+    },
+    "documents": {
+     "level": { "value": "strong", "status": "estimated", "source": "card" },
+     "quote": "Generate concise summaries of a text corpus, research papers, or reports"
+    },
+    "images": {
+     "level": { "value": "strong", "status": "estimated", "source": "card" },
+     "quote": "Object detection, Document/PDF parsing, screen and UI understanding, chart comprehension"
+    }
+   },
+   "sources": {
+    "file": "https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF/blob/c099eb48e663fd284577b04978a94ffccb261841/gemma-4-26B-A4B-it-UD-Q4_K_M.gguf",
+    "card": "https://huggingface.co/google/gemma-4-26B-A4B-it/blob/4d7ae4984b7db7de8f8457170b3f1a419ee76d52/README.md",
+    "ollama": "https://ollama.com/library/gemma4/tags",
+    "vision": "https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF/blob/c099eb48e663fd284577b04978a94ffccb261841/mmproj-F16.gguf"
+   }
+  },
+  {
+   "id": "gpt-oss-20b",
+   "name": "gpt-oss 20B",
+   "publisher": "openai",
+   "released": { "value": "2025-08-04", "status": "estimated", "source": "card", "note": "Creation date of the publisher's repository, used as a stand-in for the release date." },
+   "licence": { "value": "apache-2.0", "status": "verified", "source": "card" },
+   "architecture": { "value": "gpt-oss", "status": "verified", "source": "file" },
+   "quantisation": { "value": "MXFP4", "status": "verified", "source": "file" },
+   "parameters": { "value": 20914757184, "status": "verified", "source": "file" },
+   "activeParameters": { "value": 4187440704, "status": "estimated", "source": "file" },
+   "fileBytes": { "value": 12109566624, "status": "verified", "source": "file" },
+   "visionBytes": { "value": null, "status": "verified", "source": "file", "note": "No vision file in this repository. Treated as text only." },
+   "maxContext": { "value": 131072, "status": "verified", "source": "file" },
+   "cache": {
+    "fullLayers": { "value": 12, "status": "verified", "source": "file" },
+    "fullBytesPerToken": { "value": 24576, "status": "estimated", "source": "file" },
+    "slidingLayers": { "value": 12, "status": "verified", "source": "file" },
+    "slidingBytesPerToken": { "value": 24576, "status": "estimated", "source": "file" },
+    "slidingWindow": { "value": 128, "status": "verified", "source": "file" },
+    "fixedStateBytes": { "value": 0, "status": "estimated", "source": "file" }
+   },
+   "readBytesPerToken": { "value": 2587710624, "status": "estimated", "source": "file" },
+   "mixtureOfExperts": { "value": true, "status": "verified", "source": "file" },
+   "thinking": { "value": "on", "status": "verified", "source": "card" },
+   "runtimes": {
+    "llama.cpp": { "value": true, "status": "verified", "source": "llamaArch", "note": "Architecture name is registered in the source. Not run by us." },
+    "ollama": { "value": "gpt-oss:20b", "status": "verified", "source": "ollama", "note": "Tag exists. Its file may differ in size from the one listed here." },
+    "lmStudio": { "value": null, "status": "unknown", "source": null }
+   },
+   "tasks": {
+    "chat": {
+     "level": { "value": "partial", "status": "estimated", "source": "card" },
+     "quote": "for lower latency, and local or specialized use cases"
+    },
+    "coding": {
+     "level": { "value": "partial", "status": "estimated", "source": "card" },
+     "quote": "powerful reasoning, agentic tasks, and versatile developer use cases"
+    },
+    "documents": {
+     "level": { "value": "partial", "status": "estimated", "source": "card", "note": "Judged from the maximum context only." },
+     "quote": null
+    },
+    "images": {
+     "level": { "value": "none", "status": "estimated", "source": "card", "note": "No supporting statement found in the card." },
+     "quote": null
+    }
+   },
+   "sources": {
+    "file": "https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/blob/41e8a94d15d62070b36cf4553a0250717ecf46b8/gpt-oss-20b-MXFP4.gguf",
+    "card": "https://huggingface.co/openai/gpt-oss-20b/blob/6cee5e81ee83917806bbde320786a8fb61efebee/README.md",
+    "ollama": "https://ollama.com/library/gpt-oss/tags"
+   }
+  },
+  {
+   "id": "gpt-oss-120b",
+   "name": "gpt-oss 120B",
+   "publisher": "openai",
+   "released": { "value": "2025-08-04", "status": "estimated", "source": "card", "note": "Creation date of the publisher's repository, used as a stand-in for the release date." },
+   "licence": { "value": "apache-2.0", "status": "verified", "source": "card" },
+   "architecture": { "value": "gpt-oss", "status": "verified", "source": "file" },
+   "quantisation": { "value": "MXFP4", "status": "verified", "source": "file" },
+   "parameters": { "value": 116829156672, "status": "verified", "source": "file" },
+   "activeParameters": { "value": 5711982912, "status": "estimated", "source": "file" },
+   "fileBytes": { "value": 63387346208, "status": "verified", "source": "file" },
+   "visionBytes": { "value": null, "status": "verified", "source": "file", "note": "No vision file in this repository. Treated as text only." },
+   "maxContext": { "value": 131072, "status": "verified", "source": "file" },
+   "cache": {
+    "fullLayers": { "value": 18, "status": "verified", "source": "file" },
+    "fullBytesPerToken": { "value": 36864, "status": "estimated", "source": "file" },
+    "slidingLayers": { "value": 18, "status": "verified", "source": "file" },
+    "slidingBytesPerToken": { "value": 36864, "status": "estimated", "source": "file" },
+    "slidingWindow": { "value": 128, "status": "verified", "source": "file" },
+    "fixedStateBytes": { "value": 0, "status": "estimated", "source": "file" }
+   },
+   "readBytesPerToken": { "value": 3607232288, "status": "estimated", "source": "file" },
+   "mixtureOfExperts": { "value": true, "status": "verified", "source": "file" },
+   "thinking": { "value": "on", "status": "verified", "source": "card" },
+   "runtimes": {
+    "llama.cpp": { "value": true, "status": "verified", "source": "llamaArch", "note": "Architecture name is registered in the source. Not run by us." },
+    "ollama": { "value": "gpt-oss:120b", "status": "verified", "source": "ollama", "note": "Tag exists. Its file may differ in size from the one listed here." },
+    "lmStudio": { "value": null, "status": "unknown", "source": null }
+   },
+   "tasks": {
+    "chat": {
+     "level": { "value": "partial", "status": "estimated", "source": "card" },
+     "quote": "for production, general purpose, high reasoning use cases"
+    },
+    "coding": {
+     "level": { "value": "partial", "status": "estimated", "source": "card" },
+     "quote": "powerful reasoning, agentic tasks, and versatile developer use cases"
+    },
+    "documents": {
+     "level": { "value": "partial", "status": "estimated", "source": "card", "note": "Judged from the maximum context only." },
+     "quote": null
+    },
+    "images": {
+     "level": { "value": "none", "status": "estimated", "source": "card", "note": "No supporting statement found in the card." },
+     "quote": null
+    }
+   },
+   "sources": {
+    "file": "https://huggingface.co/ggml-org/gpt-oss-120b-GGUF/blob/f59990363fbbb67f01bce03e5e7bf0929e3e320b/gpt-oss-120b-MXFP4.gguf",
+    "card": "https://huggingface.co/openai/gpt-oss-120b/blob/b5c939de8f754692c1647ca79fbf85e8c1e70f8a/README.md",
+    "ollama": "https://ollama.com/library/gpt-oss/tags"
+   }
+  },
+  {
+   "id": "ministral-3-3b",
+   "name": "Ministral 3 3B",
+   "publisher": "mistralai",
+   "released": { "value": "2025-10-31", "status": "estimated", "source": "card", "note": "Creation date of the publisher's repository, used as a stand-in for the release date." },
+   "licence": { "value": "apache-2.0", "status": "verified", "source": "card" },
+   "architecture": { "value": "mistral3", "status": "verified", "source": "file" },
+   "quantisation": { "value": "Q4_K_M", "status": "verified", "source": "file" },
+   "parameters": { "value": 3429006336, "status": "verified", "source": "file" },
+   "activeParameters": { "value": 3429006336, "status": "estimated", "source": "file" },
+   "fileBytes": { "value": 2147023008, "status": "verified", "source": "file" },
+   "visionBytes": { "value": 841501856, "status": "verified", "source": "vision" },
+   "maxContext": { "value": 262144, "status": "verified", "source": "file" },
+   "cache": {
+    "fullLayers": { "value": 26, "status": "verified", "source": "file" },
+    "fullBytesPerToken": { "value": 106496, "status": "estimated", "source": "file" },
+    "slidingLayers": { "value": 0, "status": "verified", "source": "file" },
+    "slidingBytesPerToken": { "value": 0, "status": "estimated", "source": "file" },
+    "slidingWindow": { "value": null, "status": "verified", "source": "file" },
+    "fixedStateBytes": { "value": 0, "status": "estimated", "source": "file" }
+   },
+   "readBytesPerToken": { "value": 2147023008, "status": "estimated", "source": "file" },
+   "mixtureOfExperts": { "value": false, "status": "verified", "source": "file" },
+   "thinking": { "value": null, "status": "unknown", "source": "card" },
+   "runtimes": {
+    "llama.cpp": { "value": true, "status": "verified", "source": "llamaArch", "note": "Architecture name is registered in the source. Not run by us." },
+    "ollama": { "value": "ministral-3:3b", "status": "verified", "source": "ollama", "note": "Tag exists. Its file may differ in size from the one listed here." },
+    "lmStudio": { "value": null, "status": "unknown", "source": null }
+   },
+   "tasks": {
+    "chat": {
+     "level": { "value": "strong", "status": "estimated", "source": "card" },
+     "quote": "making it ideal for chat and instruction based use cases"
+    },
+    "coding": {
+     "level": { "value": "none", "status": "estimated", "source": "card", "note": "No supporting statement found in the card." },
+     "quote": null
+    },
+    "documents": {
+     "level": { "value": "partial", "status": "estimated", "source": "card", "note": "Judged from the maximum context only." },
+     "quote": null
+    },
+    "images": {
+     "level": { "value": "strong", "status": "estimated", "source": "card" },
+     "quote": "Enables the model to analyze images and provide insights based on visual content"
+    }
+   },
+   "sources": {
+    "file": "https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-GGUF/blob/eb599d408350ea2bb60452cb86be7c7b2fc28227/Ministral-3-3B-Instruct-2512-Q4_K_M.gguf",
+    "card": "https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512/blob/d07744a1b69c36ce86636d90ac03c7ca710d40d4/README.md",
+    "ollama": "https://ollama.com/library/ministral-3/tags",
+    "vision": "https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-GGUF/blob/eb599d408350ea2bb60452cb86be7c7b2fc28227/Ministral-3-3B-Instruct-2512-BF16-mmproj.gguf"
+   }
+  },
+  {
+   "id": "ministral-3-14b",
+   "name": "Ministral 3 14B",
+   "publisher": "mistralai",
+   "released": { "value": "2025-10-31", "status": "estimated", "source": "card", "note": "Creation date of the publisher's repository, used as a stand-in for the release date." },
+   "licence": { "value": "apache-2.0", "status": "verified", "source": "card" },
+   "architecture": { "value": "mistral3", "status": "verified", "source": "file" },
+   "quantisation": { "value": "Q4_K_M", "status": "verified", "source": "file" },
+   "parameters": { "value": 13506073600, "status": "verified", "source": "file" },
+   "activeParameters": { "value": 13506073600, "status": "estimated", "source": "file" },
+   "fileBytes": { "value": 8239593024, "status": "verified", "source": "file" },
+   "visionBytes": { "value": 879258784, "status": "verified", "source": "vision" },
+   "maxContext": { "value": 262144, "status": "verified", "source": "file" },
+   "cache": {
+    "fullLayers": { "value": 40, "status": "verified", "source": "file" },
+    "fullBytesPerToken": { "value": 163840, "status": "estimated", "source": "file" },
+    "slidingLayers": { "value": 0, "status": "verified", "source": "file" },
+    "slidingBytesPerToken": { "value": 0, "status": "estimated", "source": "file" },
+    "slidingWindow": { "value": null, "status": "verified", "source": "file" },
+    "fixedStateBytes": { "value": 0, "status": "estimated", "source": "file" }
+   },
+   "readBytesPerToken": { "value": 7862105664, "status": "estimated", "source": "file" },
+   "mixtureOfExperts": { "value": false, "status": "verified", "source": "file" },
+   "thinking": { "value": null, "status": "unknown", "source": "card" },
+   "runtimes": {
+    "llama.cpp": { "value": true, "status": "verified", "source": "llamaArch", "note": "Architecture name is registered in the source. Not run by us." },
+    "ollama": { "value": "ministral-3:14b", "status": "verified", "source": "ollama", "note": "Tag exists. Its file may differ in size from the one listed here." },
+    "lmStudio": { "value": null, "status": "unknown", "source": null }
+   },
+   "tasks": {
+    "chat": {
+     "level": { "value": "strong", "status": "estimated", "source": "card" },
+     "quote": "making it ideal for chat and instruction based use cases"
+    },
+    "coding": {
+     "level": { "value": "none", "status": "estimated", "source": "card", "note": "No supporting statement found in the card." },
+     "quote": null
+    },
+    "documents": {
+     "level": { "value": "partial", "status": "estimated", "source": "card", "note": "Judged from the maximum context only." },
+     "quote": null
+    },
+    "images": {
+     "level": { "value": "strong", "status": "estimated", "source": "card" },
+     "quote": "Enables the model to analyze images and provide insights based on visual content"
+    }
+   },
+   "sources": {
+    "file": "https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512-GGUF/blob/74fac473c43357d7fb2671713608183cc72496d0/Ministral-3-14B-Instruct-2512-Q4_K_M.gguf",
+    "card": "https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512/blob/d5c22c88d8d86ab6a1eb7a0a804720a111810dee/README.md",
+    "ollama": "https://ollama.com/library/ministral-3/tags",
+    "vision": "https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512-GGUF/blob/74fac473c43357d7fb2671713608183cc72496d0/Ministral-3-14B-Instruct-2512-BF16-mmproj.gguf"
+   }
+  },
+  {
+   "id": "granite-4.2-3b",
+   "name": "Granite 4.2 3B",
+   "publisher": "ibm-granite",
+   "released": { "value": "2026-08-07", "status": "estimated", "source": "card", "note": "Creation date of the publisher's repository, used as a stand-in for the release date." },
+   "licence": { "value": "apache-2.0", "status": "verified", "source": "card" },
+   "architecture": { "value": "granite", "status": "verified", "source": "file" },
+   "quantisation": { "value": "Q4_K_M", "status": "verified", "source": "file" },
+   "parameters": { "value": 3659737600, "status": "verified", "source": "file" },
+   "activeParameters": { "value": 3659737600, "status": "estimated", "source": "file" },
+   "fileBytes": { "value": 2244011552, "status": "verified", "source": "file" },
+   "visionBytes": { "value": null, "status": "verified", "source": "file", "note": "No vision file in this repository. Treated as text only." },
+   "maxContext": { "value": 131072, "status": "verified", "source": "file", "note": "The model card says 512K. The file and config say 131,072, so the lower figure is used." },
+   "cache": {
+    "fullLayers": { "value": 40, "status": "verified", "source": "file" },
+    "fullBytesPerToken": { "value": 81920, "status": "estimated", "source": "file" },
+    "slidingLayers": { "value": 0, "status": "verified", "source": "file" },
+    "slidingBytesPerToken": { "value": 0, "status": "estimated", "source": "file" },
+    "slidingWindow": { "value": null, "status": "verified", "source": "file" },
+    "fixedStateBytes": { "value": 0, "status": "estimated", "source": "file" }
+   },
+   "readBytesPerToken": { "value": 2099504672, "status": "estimated", "source": "file" },
+   "mixtureOfExperts": { "value": false, "status": "verified", "source": "file" },
+   "thinking": { "value": "on", "status": "verified", "source": "card" },
+   "runtimes": {
+    "llama.cpp": { "value": true, "status": "verified", "source": "llamaArch", "note": "Architecture name is registered in the source. Not run by us." },
+    "ollama": { "value": "granite4.2:3b", "status": "verified", "source": "ollama", "note": "Tag exists. Its file may differ in size from the one listed here." },
+    "lmStudio": { "value": null, "status": "unknown", "source": null }
+   },
+   "tasks": {
+    "chat": {
+     "level": { "value": "partial", "status": "estimated", "source": "card" },
+     "quote": "Supports long documents, multi-turn conversations, and complex agentic workflows"
+    },
+    "coding": {
+     "level": { "value": "strong", "status": "estimated", "source": "card" },
+     "quote": "significantly improves performance on math, coding, and complex multi-step problems"
+    },
+    "documents": {
+     "level": { "value": "strong", "status": "estimated", "source": "card" },
+     "quote": "Supports long documents, multi-turn conversations, and complex agentic workflows"
+    },
+    "images": {
+     "level": { "value": "none", "status": "estimated", "source": "card", "note": "No supporting statement found in the card." },
+     "quote": null
+    }
+   },
+   "sources": {
+    "file": "https://huggingface.co/ibm-granite/granite-4.2-3b-GGUF/blob/c40945d71cd90f249a56985e8155551a9188dc30/granite-4.2-3b-Q4_K_M.gguf",
+    "card": "https://huggingface.co/ibm-granite/granite-4.2-3b/blob/4e9c275e232f10211ec88644d106a1f6a1b60e06/README.md",
+    "ollama": "https://ollama.com/library/granite4.2/tags"
+   }
+  },
+  {
+   "id": "granite-4.2-8b",
+   "name": "Granite 4.2 8B",
+   "publisher": "ibm-granite",
+   "released": { "value": "2026-08-07", "status": "estimated", "source": "card", "note": "Creation date of the publisher's repository, used as a stand-in for the release date." },
+   "licence": { "value": "apache-2.0", "status": "verified", "source": "card" },
+   "architecture": { "value": "granite", "status": "verified", "source": "file" },
+   "quantisation": { "value": "Q4_K_M", "status": "verified", "source": "file" },
+   "parameters": { "value": 8791592960, "status": "verified", "source": "file" },
+   "activeParameters": { "value": 8791592960, "status": "estimated", "source": "file" },
+   "fileBytes": { "value": 5347917952, "status": "verified", "source": "file" },
+   "visionBytes": { "value": null, "status": "verified", "source": "file", "note": "No vision file in this repository. Treated as text only." },
+   "maxContext": { "value": 131072, "status": "verified", "source": "file", "note": "The model card says 512K. The file and config say 131,072, so the lower figure is used." },
+   "cache": {
+    "fullLayers": { "value": 40, "status": "verified", "source": "file" },
+    "fullBytesPerToken": { "value": 163840, "status": "estimated", "source": "file" },
+    "slidingLayers": { "value": 0, "status": "verified", "source": "file" },
+    "slidingBytesPerToken": { "value": 0, "status": "estimated", "source": "file" },
+    "slidingWindow": { "value": null, "status": "verified", "source": "file" },
+    "fixedStateBytes": { "value": 0, "status": "estimated", "source": "file" }
+   },
+   "readBytesPerToken": { "value": 5116706944, "status": "estimated", "source": "file" },
+   "mixtureOfExperts": { "value": false, "status": "verified", "source": "file" },
+   "thinking": { "value": "on", "status": "verified", "source": "card" },
+   "runtimes": {
+    "llama.cpp": { "value": true, "status": "verified", "source": "llamaArch", "note": "Architecture name is registered in the source. Not run by us." },
+    "ollama": { "value": "granite4.2:8b", "status": "verified", "source": "ollama", "note": "Tag exists. Its file may differ in size from the one listed here." },
+    "lmStudio": { "value": null, "status": "unknown", "source": null }
+   },
+   "tasks": {
+    "chat": {
+     "level": { "value": "partial", "status": "estimated", "source": "card" },
+     "quote": "Supports long documents, multi-turn conversations, and complex agentic workflows"
+    },
+    "coding": {
+     "level": { "value": "strong", "status": "estimated", "source": "card" },
+     "quote": "significantly improves performance on math, coding, and complex multi-step problems"
+    },
+    "documents": {
+     "level": { "value": "strong", "status": "estimated", "source": "card" },
+     "quote": "Supports long documents, multi-turn conversations, and complex agentic workflows"
+    },
+    "images": {
+     "level": { "value": "none", "status": "estimated", "source": "card", "note": "No supporting statement found in the card." },
+     "quote": null
+    }
+   },
+   "sources": {
+    "file": "https://huggingface.co/ibm-granite/granite-4.2-8b-GGUF/blob/40810e10af3567962da08f06a982d795f4238bd5/granite-4.2-8b-Q4_K_M.gguf",
+    "card": "https://huggingface.co/ibm-granite/granite-4.2-8b/blob/a7042144125ce5ae64f89610e8289647fc000b9a/README.md",
+    "ollama": "https://ollama.com/library/granite4.2/tags"
+   }
+  }
+ ],
+ "devices": [
+  {
+   "id": "rtx-5090",
+   "name": "NVIDIA RTX 5090",
+   "kind": "nvidia",
+   "memoryGiB": { "value": 32, "status": "verified", "source": "cuda" },
+   "promptTps": { "value": 14073.41, "status": "verified", "source": "cuda" },
+   "generateTps": { "value": 290.02, "status": "verified", "source": "cuda" }
+  },
+  {
+   "id": "rtx-5080",
+   "name": "NVIDIA RTX 5080",
+   "kind": "nvidia",
+   "memoryGiB": { "value": 16, "status": "verified", "source": "cuda" },
+   "promptTps": { "value": 8297.36, "status": "verified", "source": "cuda" },
+   "generateTps": { "value": 181.99, "status": "verified", "source": "cuda" }
+  },
+  {
+   "id": "rtx-5070-ti",
+   "name": "NVIDIA RTX 5070 Ti",
+   "kind": "nvidia",
+   "memoryGiB": { "value": 16, "status": "verified", "source": "cuda" },
+   "promptTps": { "value": 6952.38, "status": "verified", "source": "cuda" },
+   "generateTps": { "value": 176.85, "status": "verified", "source": "cuda" }
+  },
+  {
+   "id": "rtx-5070",
+   "name": "NVIDIA RTX 5070",
+   "kind": "nvidia",
+   "memoryGiB": { "value": 12, "status": "verified", "source": "cuda" },
+   "promptTps": { "value": 5184.75, "status": "verified", "source": "cuda" },
+   "generateTps": { "value": 127.54, "status": "verified", "source": "cuda" }
+  },
+  {
+   "id": "rtx-5060-ti",
+   "name": "NVIDIA RTX 5060 Ti",
+   "kind": "nvidia",
+   "memoryGiB": { "value": 16, "status": "verified", "source": "cuda" },
+   "promptTps": { "value": 3737.25, "status": "verified", "source": "cuda" },
+   "generateTps": { "value": 90.94, "status": "verified", "source": "cuda" }
+  },
+  {
+   "id": "rtx-4090",
+   "name": "NVIDIA RTX 4090",
+   "kind": "nvidia",
+   "memoryGiB": { "value": 24, "status": "verified", "source": "cuda" },
+   "promptTps": { "value": 11992.7, "status": "verified", "source": "cuda" },
+   "generateTps": { "value": 186.21, "status": "verified", "source": "cuda" }
+  },
+  {
+   "id": "rtx-4080-super",
+   "name": "NVIDIA RTX 4080 SUPER",
+   "kind": "nvidia",
+   "memoryGiB": { "value": 16, "status": "verified", "source": "cuda" },
+   "promptTps": { "value": 8125.15, "status": "verified", "source": "cuda" },
+   "generateTps": { "value": 148.33, "status": "verified", "source": "cuda" }
+  },
+  {
+   "id": "rtx-4080",
+   "name": "NVIDIA RTX 4080",
+   "kind": "nvidia",
+   "memoryGiB": { "value": 16, "status": "verified", "source": "cuda" },
+   "promptTps": { "value": 8031.64, "status": "verified", "source": "cuda" },
+   "generateTps": { "value": 142.49, "status": "verified", "source": "cuda" }
+  },
+  {
+   "id": "rtx-4070-ti-super",
+   "name": "NVIDIA RTX 4070 Ti SUPER",
+   "kind": "nvidia",
+   "memoryGiB": { "value": 16, "status": "verified", "source": "cuda" },
+   "promptTps": { "value": 6924.53, "status": "verified", "source": "cuda" },
+   "generateTps": { "value": 132.26, "status": "verified", "source": "cuda" }
+  },
+  {
+   "id": "rtx-4060-ti",
+   "name": "NVIDIA RTX 4060 Ti",
+   "kind": "nvidia",
+   "memoryGiB": { "value": 8, "status": "verified", "source": "cuda" },
+   "promptTps": { "value": 3394.63, "status": "verified", "source": "cuda" },
+   "generateTps": { "value": 63.86, "status": "verified", "source": "cuda" }
+  },
+  {
+   "id": "rtx-3090",
+   "name": "NVIDIA RTX 3090",
+   "kind": "nvidia",
+   "memoryGiB": { "value": 24, "status": "verified", "source": "cuda" },
+   "promptTps": { "value": 5174.69, "status": "verified", "source": "cuda" },
+   "generateTps": { "value": 158.16, "status": "verified", "source": "cuda" }
+  },
+  {
+   "id": "rtx-3080",
+   "name": "NVIDIA RTX 3080",
+   "kind": "nvidia",
+   "memoryGiB": { "value": 10, "status": "verified", "source": "cuda" },
+   "promptTps": { "value": 5013.86, "status": "verified", "source": "cuda" },
+   "generateTps": { "value": 139.65, "status": "verified", "source": "cuda" }
+  },
+  {
+   "id": "rtx-3060",
+   "name": "NVIDIA RTX 3060",
+   "kind": "nvidia",
+   "memoryGiB": { "value": 12, "status": "verified", "source": "cuda" },
+   "promptTps": { "value": 2137.5, "status": "verified", "source": "cuda" },
+   "generateTps": { "value": 75.57, "status": "verified", "source": "cuda" }
+  },
+  {
+   "id": "rtx-2080-ti",
+   "name": "NVIDIA RTX 2080 Ti",
+   "kind": "nvidia",
+   "memoryGiB": { "value": 11, "status": "verified", "source": "cuda" },
+   "promptTps": { "value": 2890.66, "status": "verified", "source": "cuda" },
+   "generateTps": { "value": 107.51, "status": "verified", "source": "cuda" }
+  },
+  {
+   "id": "rtx-4060",
+   "name": "NVIDIA RTX 4060",
+   "kind": "nvidia",
+   "memoryGiB": { "value": 8, "status": "verified", "source": "nvidia4060" },
+   "promptTps": { "value": 2135.66, "status": "estimated", "source": "vulkan", "note": "Measured on the laptop RTX 4060. No desktop result was found." },
+   "generateTps": { "value": 59.53, "status": "estimated", "source": "vulkan", "note": "Measured on the laptop RTX 4060. No desktop result was found." }
+  },
+  {
+   "id": "rx-9070-xt",
+   "name": "AMD RX 9070 XT",
+   "kind": "amd",
+   "memoryGiB": { "value": 16, "status": "verified", "source": "rocm" },
+   "promptTps": { "value": 6006.16, "status": "verified", "source": "vulkan" },
+   "generateTps": { "value": 138.52, "status": "verified", "source": "vulkan" }
+  },
+  {
+   "id": "rx-9070",
+   "name": "AMD RX 9070",
+   "kind": "amd",
+   "memoryGiB": { "value": 16, "status": "verified", "source": "rocm" },
+   "promptTps": { "value": 3164.1, "status": "verified", "source": "vulkan" },
+   "generateTps": { "value": 119.71, "status": "verified", "source": "vulkan" }
+  },
+  {
+   "id": "rx-9060-xt",
+   "name": "AMD RX 9060 XT",
+   "kind": "amd",
+   "memoryGiB": { "value": 16, "status": "verified", "source": "rocm" },
+   "promptTps": { "value": 2844.8, "status": "verified", "source": "vulkan" },
+   "generateTps": { "value": 71.07, "status": "verified", "source": "vulkan" }
+  },
+  {
+   "id": "rx-7900-xtx",
+   "name": "AMD RX 7900 XTX",
+   "kind": "amd",
+   "memoryGiB": { "value": 24, "status": "verified", "source": "rocm" },
+   "promptTps": { "value": 3726.99, "status": "verified", "source": "vulkan" },
+   "generateTps": { "value": 182.63, "status": "verified", "source": "vulkan" }
+  },
+  {
+   "id": "rx-7900-xt",
+   "name": "AMD RX 7900 XT",
+   "kind": "amd",
+   "memoryGiB": { "value": 20, "status": "verified", "source": "rocm" },
+   "promptTps": { "value": 3358.47, "status": "verified", "source": "vulkan" },
+   "generateTps": { "value": 134.04, "status": "verified", "source": "vulkan" }
+  },
+  {
+   "id": "rx-7800-xt",
+   "name": "AMD RX 7800 XT",
+   "kind": "amd",
+   "memoryGiB": { "value": 16, "status": "verified", "source": "rocm" },
+   "promptTps": { "value": 2414.31, "status": "verified", "source": "vulkan" },
+   "generateTps": { "value": 120.86, "status": "verified", "source": "vulkan" }
+  },
+  {
+   "id": "rx-7600-xt",
+   "name": "AMD RX 7600 XT",
+   "kind": "amd",
+   "memoryGiB": { "value": 16, "status": "verified", "source": "rocm" },
+   "promptTps": { "value": 840.85, "status": "verified", "source": "vulkan" },
+   "generateTps": { "value": 53.02, "status": "verified", "source": "vulkan" }
+  },
+  {
+   "id": "rx-6800-xt",
+   "name": "AMD RX 6800 XT",
+   "kind": "amd",
+   "memoryGiB": { "value": 16, "status": "verified", "source": "rocm" },
+   "promptTps": { "value": 1752.92, "status": "verified", "source": "vulkan" },
+   "generateTps": { "value": 100.32, "status": "verified", "source": "vulkan" }
+  },
+  {
+   "id": "m1",
+   "name": "Apple M1",
+   "kind": "apple",
+   "memoryGiB": { "value": null, "status": "unknown", "source": null, "note": "Chosen by the user." },
+   "promptTps": { "value": 107.81, "status": "verified", "source": "apple" },
+   "generateTps": { "value": 14.19, "status": "verified", "source": "apple" }
+  },
+  {
+   "id": "m1-pro",
+   "name": "Apple M1 Pro",
+   "kind": "apple",
+   "memoryGiB": { "value": null, "status": "unknown", "source": null, "note": "Chosen by the user." },
+   "promptTps": { "value": 232.55, "status": "verified", "source": "apple" },
+   "generateTps": { "value": 35.52, "status": "verified", "source": "apple" }
+  },
+  {
+   "id": "m1-max",
+   "name": "Apple M1 Max",
+   "kind": "apple",
+   "memoryGiB": { "value": null, "status": "unknown", "source": null, "note": "Chosen by the user." },
+   "promptTps": { "value": 400.26, "status": "verified", "source": "apple" },
+   "generateTps": { "value": 54.61, "status": "verified", "source": "apple" }
+  },
+  {
+   "id": "m2",
+   "name": "Apple M2",
+   "kind": "apple",
+   "memoryGiB": { "value": null, "status": "unknown", "source": null, "note": "Chosen by the user." },
+   "promptTps": { "value": 145.91, "status": "verified", "source": "apple" },
+   "generateTps": { "value": 21.7, "status": "verified", "source": "apple" }
+  },
+  {
+   "id": "m2-pro",
+   "name": "Apple M2 Pro",
+   "kind": "apple",
+   "memoryGiB": { "value": null, "status": "unknown", "source": null, "note": "Chosen by the user." },
+   "promptTps": { "value": 294.24, "status": "verified", "source": "apple" },
+   "generateTps": { "value": 37.87, "status": "verified", "source": "apple" }
+  },
+  {
+   "id": "m2-max",
+   "name": "Apple M2 Max",
+   "kind": "apple",
+   "memoryGiB": { "value": null, "status": "unknown", "source": null, "note": "Chosen by the user." },
+   "promptTps": { "value": 537.6, "status": "verified", "source": "apple" },
+   "generateTps": { "value": 60.99, "status": "verified", "source": "apple" }
+  },
+  {
+   "id": "m3",
+   "name": "Apple M3",
+   "kind": "apple",
+   "memoryGiB": { "value": null, "status": "unknown", "source": null, "note": "Chosen by the user." },
+   "promptTps": { "value": 186.75, "status": "verified", "source": "apple" },
+   "generateTps": { "value": 21.34, "status": "verified", "source": "apple" }
+  },
+  {
+   "id": "m3-pro",
+   "name": "Apple M3 Pro",
+   "kind": "apple",
+   "memoryGiB": { "value": null, "status": "unknown", "source": null, "note": "Chosen by the user." },
+   "promptTps": { "value": 269.49, "status": "verified", "source": "apple" },
+   "generateTps": { "value": 30.65, "status": "verified", "source": "apple" }
+  },
+  {
+   "id": "m3-max",
+   "name": "Apple M3 Max",
+   "kind": "apple",
+   "memoryGiB": { "value": null, "status": "unknown", "source": null, "note": "Chosen by the user." },
+   "promptTps": { "value": 567.59, "status": "verified", "source": "apple" },
+   "generateTps": { "value": 56.58, "status": "verified", "source": "apple" }
+  },
+  {
+   "id": "m4",
+   "name": "Apple M4",
+   "kind": "apple",
+   "memoryGiB": { "value": null, "status": "unknown", "source": null, "note": "Chosen by the user." },
+   "promptTps": { "value": 221.29, "status": "verified", "source": "apple" },
+   "generateTps": { "value": 24.11, "status": "verified", "source": "apple" }
+  },
+  {
+   "id": "m4-pro",
+   "name": "Apple M4 Pro",
+   "kind": "apple",
+   "memoryGiB": { "value": null, "status": "unknown", "source": null, "note": "Chosen by the user." },
+   "promptTps": { "value": 364.06, "status": "verified", "source": "apple" },
+   "generateTps": { "value": 49.64, "status": "verified", "source": "apple" }
+  },
+  {
+   "id": "m4-max",
+   "name": "Apple M4 Max",
+   "kind": "apple",
+   "memoryGiB": { "value": null, "status": "unknown", "source": null, "note": "Chosen by the user." },
+   "promptTps": { "value": 713.93, "status": "verified", "source": "apple" },
+   "generateTps": { "value": 69.95, "status": "verified", "source": "apple" }
+  },
+  {
+   "id": "m5",
+   "name": "Apple M5",
+   "kind": "apple",
+   "memoryGiB": { "value": null, "status": "unknown", "source": null, "note": "Chosen by the user." },
+   "promptTps": { "value": 722.79, "status": "verified", "source": "apple" },
+   "generateTps": { "value": 31.88, "status": "verified", "source": "apple" }
+  },
+  {
+   "id": "m5-pro",
+   "name": "Apple M5 Pro",
+   "kind": "apple",
+   "memoryGiB": { "value": null, "status": "unknown", "source": null, "note": "Chosen by the user." },
+   "promptTps": { "value": 1340.44, "status": "verified", "source": "apple" },
+   "generateTps": { "value": 67.59, "status": "verified", "source": "apple" }
+  },
+  {
+   "id": "m5-max",
+   "name": "Apple M5 Max",
+   "kind": "apple",
+   "memoryGiB": { "value": null, "status": "unknown", "source": null, "note": "Chosen by the user." },
+   "promptTps": { "value": 3219.99, "status": "verified", "source": "apple" },
+   "generateTps": { "value": 119.92, "status": "verified", "source": "apple" }
+  }
+ ]
+}
