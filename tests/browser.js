@@ -355,6 +355,14 @@ async function checkPolicyIsWatched() {
   assert.ok(problems.some((problem) => problem.includes('Content Security Policy')), 'A blocked request was not noticed');
 }
 
+// Writes the banner that is uploaded by hand as the social preview on GitHub.
+async function saveSocialPreview() {
+  await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 640, deviceScaleFactor: 1, mobile: false });
+  await send('Page.navigate', { url: `${site}/docs/social-preview.html` });
+  await waitFor("location.pathname === '/docs/social-preview.html' && document.readyState === 'complete'");
+  await saveWindow('social-preview', 'svg');
+}
+
 async function run() {
   mkdirSync(screenshots, { recursive: true });
   const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
@@ -375,6 +383,7 @@ async function run() {
   assert.deepEqual(problems, [], 'Chrome reported errors');
   await checkPolicyIsWatched();
   console.log('Passed: no errors, no requests to other sites, no sideways scroll');
+  await saveSocialPreview();
 }
 
 try {

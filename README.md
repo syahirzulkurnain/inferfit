@@ -1,4 +1,4 @@
-<img src="favicon.svg" alt="InferFit logo" width="64" height="64">
+<img src="logo.svg" alt="InferFit logo" width="64" height="64">
 
 # InferFit
 
@@ -15,7 +15,7 @@ For each of 16 models it answers four questions:
 
 It names a best match only if one should work well. It also explains why the largest model that loads was not chosen, works out whether an upgrade would help, and shows the source of each figure. Until you choose a computer, the page shows a labelled example.
 
-Status: v0.1.2-beta, a prerelease for testing. The application is the one accepted in v0.1.1-beta. This release adds the download package, licence and repository notes.
+Status: v0.1.3-beta, a prerelease for testing. The behaviour is the same as the accepted v0.1.1-beta. This release has the refreshed design, the social preview image, a phone layout fix and the download package.
 
 Licence: MIT. See [LICENSE](LICENSE).
 
@@ -27,11 +27,11 @@ On a phone:
 
 <img src="docs/images/start-phone.png" alt="InferFit start page on a phone" width="320">
 
-The screenshots come from the v0.1.1-beta page, taken by the project's CI check. The layout is the same in v0.1.2-beta, but the version label in the header differs.
+The screenshots come from the project's CI browser check on the current design. The design changes the look, not the behaviour.
 
 ## Download
 
-Download `inferfit-v0.1.2-beta.zip` from the [Releases page](https://github.com/syahirzulkurnain/inferfit/releases), unzip it, and follow **Run it** below in the unzipped folder. Nothing is installed, and no account or internet connection is needed to use the page once it is running.
+Download `inferfit-v0.1.3-beta.zip` from the [Releases page](https://github.com/syahirzulkurnain/inferfit/releases), unzip it, and follow **Run it** below in the unzipped folder. Nothing is installed, and no account or internet connection is needed to use the page once it is running.
 
 ## Run it
 
