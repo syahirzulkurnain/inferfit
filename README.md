@@ -1,4 +1,4 @@
-<img src="favicon.svg" alt="InferFit logo" width="64" height="64">
+<img src="logo.svg" alt="InferFit logo" width="64" height="64">
 
 # InferFit
 
