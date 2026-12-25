@@ -208,7 +208,7 @@ If the model can write hidden reasoning (`thinking` is `on`, `optional` or `off`
 
 ### Design
 
-The subject is fitting, so the page borrows from a tailor's workroom: a green cutting mat, white sheets and a yellow tape measure. The tape marks memory wherever memory is drawn, and yellow also marks a chosen button. Fonts are the ones already on the visitor's device. Bars grow once when results change, and stay still if the visitor asks for reduced motion.
+The subject is fitting, so the page looks like the reference sheet for a gauge: a white page, large plain headings, square corners and hard measuring lines. Ink is for the interface and marks a chosen button. Blue is for measurement and the best match. Green, amber and red appear only as verdicts. The logo is an F drawn as a gap gauge, with a block inside the opening. Fonts are the ones already on the visitor's device. Bars grow once when results change, and stay still if the visitor asks for reduced motion.
 
 It must work at 360 px width and by keyboard, with visible focus, labelled fields and readable contrast. Verdicts use words and symbols as well as colour.
 
