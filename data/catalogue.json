@@ -4,7 +4,7 @@
  "statusMeaning": {
   "verified": "Read directly from the linked source on the checked date. For speeds, a published result submitted by the community, not measured by us.",
   "estimated": "Calculated or judged by us from the linked source.",
-  "unknown": "No source found. The app must say so and must not fill the gap."
+  "unknown": "No source found. We say so instead of guessing."
  },
  "sources": {
   "cuda": "https://github.com/ggml-org/llama.cpp/discussions/15013",

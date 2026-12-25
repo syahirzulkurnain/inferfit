@@ -41,7 +41,7 @@ To check the page itself, with Node 22 and Google Chrome:
 node tests/browser.js
 ```
 
-This completes the form by keyboard at desktop and phone width. It fails on browser errors, requests to other sites and sideways scroll. Screenshots go to `screenshots/`. A GitHub Actions workflow runs both checks on pull requests.
+This completes the form by keyboard at desktop, tablet and phone widths. It fails on browser errors, requests to other sites and sideways scroll. Screenshots go to `screenshots/`. A GitHub Actions workflow runs both checks on pull requests.
 
 ## How it works
 

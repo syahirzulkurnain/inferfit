@@ -13,7 +13,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const screenshots = process.argv[2] ?? 'screenshots';
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const WIDTHS = { desktop: 1280, phone: 360 };
+const WIDTHS = { desktop: 1280, tablet: 1000, phone: 360 };
 const CASES = [
   {
     name: 'recommended',
@@ -183,11 +183,12 @@ async function checkWidth(width, when) {
   assert.ok(pageWidth <= width, `The page scrolls sideways ${when}: ${pageWidth} px wide in a ${width} px window`);
 }
 
-async function saveScreenshot(name) {
+// Chrome cannot capture much more than 16,000 px at once, so very long pages are cut there.
+async function saveScreenshot(name, width) {
   const { cssContentSize } = await send('Page.getLayoutMetrics');
   const { data } = await send('Page.captureScreenshot', {
     captureBeyondViewport: true,
-    clip: { x: 0, y: 0, width: cssContentSize.width, height: cssContentSize.height, scale: 1 },
+    clip: { x: 0, y: 0, width, height: Math.min(cssContentSize.height, 16000), scale: 1 },
   });
   writeFileSync(join(screenshots, `${name}.png`), Buffer.from(data, 'base64'));
 }
@@ -198,10 +199,11 @@ async function checkCase(example, size, width) {
   await waitFor(`location.search === '?${example.name}-${size}' && document.querySelector('.waiting') !== null`);
   await fillForm(example);
   await checkResult(example);
-  await saveScreenshot(`${example.name}-${size}`);
+  await saveScreenshot(`${example.name}-${size}`, width);
   await checkWidth(width, 'with details closed');
   await evaluate("document.querySelectorAll('details').forEach((details) => { details.open = true; })");
   await checkWidth(width, 'with details open');
+  if (example.name === 'recommended') await saveScreenshot(`details-open-${size}`, width);
 }
 
 // Proves that the content policy blocks other sites, and that this script notices when it does.
@@ -236,7 +238,7 @@ try {
 } catch (error) {
   console.error(error, problems);
   process.exitCode = 1;
-  if (session) await saveScreenshot('failure').catch(() => {});
+  if (session) await saveScreenshot('failure', WIDTHS.desktop).catch(() => {});
 } finally {
   chrome.kill();
   await chromeClosed;

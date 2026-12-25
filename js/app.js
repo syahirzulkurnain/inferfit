@@ -240,7 +240,8 @@ function tape(result, computer, task) {
   }
   const ruler = el('div', { class: 'tape-ruler', 'aria-hidden': 'true' });
   for (let mark = 0; mark * GIB <= total; mark += step) {
-    const tick = el('span', {}, String(mark));
+    const hasRoomForNumber = mark * GIB <= total * 0.9;
+    const tick = el('span', {}, hasRoomForNumber ? String(mark) : '');
     tick.style.left = percent(mark * GIB);
     ruler.append(tick);
   }
@@ -349,9 +350,8 @@ function ollamaSteps(model, task) {
 function pickCard(result, computer, task, title) {
   const { model } = result;
   const fact = (name, figure, value) =>
-    el('div', {}, el('dt', {}, name), el('dd', {}, value, ' ', statusTag(figure.status)));
+    el('div', {}, el('dt', {}, name), el('dd', {}, value, ' ', value === 'Unknown' ? null : statusTag(figure.status)));
   const estimated = { status: 'estimated' };
-  const unknown = { status: 'unknown' };
   return el('article', { class: 'panel pick' },
     el('p', { class: 'pick-title' }, `${title} for ${TASK_NAMES[task]}`),
     el('h3', {}, model.name),
@@ -361,7 +361,7 @@ function pickCard(result, computer, task, title) {
     tape(result, computer, task),
     el('dl', { class: 'facts' },
       fact('Writing speed', estimated, speedText(result.speed)),
-      fact('Wait for first word', result.wait ? estimated : unknown, waitText(result.wait)),
+      fact('Wait for first word', estimated, waitText(result.wait)),
       fact('Model file size', model.fileBytes, gib(partsFor(result, task)
         .filter(([kind]) => kind === 'file' || kind === 'vision')
         .reduce((sum, [, , bytes]) => sum + bytes, 0))),
