@@ -34,6 +34,7 @@ h3 { font-size: 1.2rem; }
 h4 { font-size: 1rem; }
 a { color: var(--link); }
 code { font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+p code { white-space: nowrap; }
 small { display: block; color: var(--soft-ink); font-size: 0.875rem; }
 summary { cursor: pointer; }
 
