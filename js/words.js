@@ -48,7 +48,7 @@ export const gib = (bytes) => `${(bytes / GIB).toFixed(bytes < 10 * GIB ? 2 : 1)
 const short = (value) => (value < 10 ? value.toFixed(1) : String(Math.round(value)));
 const count = (number, noun) => `${number} ${noun}${number === 1 ? '' : 's'}`;
 const list = (items) => new Intl.ListFormat('en').format(items);
-const sentence = (text) => text[0].toUpperCase() + text.slice(1);
+export const sentence = (text) => text[0].toUpperCase() + text.slice(1);
 
 export function speedText(speed) {
   if (!speed) return 'Unknown';
@@ -72,15 +72,11 @@ export function paceText(speed) {
   return 'At times slower than most people read';
 }
 
-export function computerText(computer) {
-  const parts = [];
-  if (computer.device) parts.push(computer.device.name);
-  if (['nvidia', 'amd', 'other'].includes(computer.type)) {
-    parts.push(`${computer.device ? '' : 'a graphics card with '}${computer.gpuGiB} GB of graphics memory`);
-  }
-  if (computer.type === 'none') parts.push('no separate graphics card');
-  parts.push(`${computer.ramGiB} GB of ${computer.type === 'apple' ? 'memory' : 'RAM'}`);
-  return parts.join(', ');
+// Reads well after "on" and "for".
+export function computerText({ type, device, gpuGiB, ramGiB }) {
+  if (type === 'apple') return `${device?.name ?? 'a Mac'} with ${ramGiB} GB of memory`;
+  if (type === 'none') return `a computer with ${ramGiB} GB of RAM and no separate graphics card`;
+  return `${device?.name ?? 'a graphics card'} with ${gpuGiB} GB of its own memory, and ${ramGiB} GB of RAM`;
 }
 
 // The headline
@@ -285,9 +281,10 @@ export function insights(catalogue, computer, task, { outcome, results, ranked, 
   if (outcome === 'speed unknown') return [unknownInsight(catalogue, computer, task), placeInsight(unknown, computer)].filter(Boolean);
   if (outcome === 'none usable') return [blockedInsight(results), tasks];
   const { gpu, ram } = memoryBudget(computer);
+  const left = gpu + ram > 0 ? `${gib(gpu + ram)} is available` : 'no memory is left for a model';
   return [{
     title: 'What stands in the way',
-    text: `After leaving room for the system, ${gib(gpu + ram)} is available. Even the smallest model here needs more.`,
+    text: `After leaving room for the system, ${left}. Even the smallest model here needs more.`,
   }];
 }
 

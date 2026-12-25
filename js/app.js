@@ -4,8 +4,8 @@ import {
   READING_PACE, compareTasks, countLevels, levelOf, lighterChoice, smallestFirst, upgrades,
 } from './insights.js';
 import {
-  LEVELS, OUTCOMES, PUBLISHERS, SUITABLE_WORDS, TASK_NAMES, computerText, gib, headline, insights, paceText, speedText,
-  upgradeText, verdictsFor, waitText,
+  LEVELS, OUTCOMES, PUBLISHERS, SUITABLE_WORDS, TASK_NAMES, computerText, gib, headline, insights, paceText, sentence,
+  speedText, upgradeText, verdictsFor, waitText,
 } from './words.js';
 
 // Shown until the visitor chooses a computer, and always labelled as an example.
@@ -318,7 +318,7 @@ function overview(all, title, computer, task) {
   const levels = Object.keys(LEVELS).filter((level) => counts[level]);
   return el('section', { class: 'sheet overview' },
     el('h2', {}, title),
-    el('p', {}, `For ${computerText(computer)}, and ${TASK_NAMES[task]}. These are estimates, not tests.`),
+    el('p', {}, `${sentence(TASK_NAMES[task])} on ${computerText(computer)}. These are estimates, not tests.`),
     el('div', { class: 'squares', 'aria-hidden': 'true' }, levels.flatMap((level) =>
       Array.from({ length: counts[level] }, () => el('span', { class: `square ${LEVELS[level][1]}` }, SYMBOLS[LEVELS[level][1]])))),
     el('ul', { class: 'counts' }, levels.map((level) =>

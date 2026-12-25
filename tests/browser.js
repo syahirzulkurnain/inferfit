@@ -221,6 +221,13 @@ async function checkResultControls() {
   await waitFor("document.querySelector('.all details').open && document.querySelector('.all details table').offsetHeight > 0");
 }
 
+// Text that is wider than its button or label would cover what is next to it.
+async function checkOverflow() {
+  assert.deepEqual(await evaluate(`[...document.querySelectorAll('.tile *, .pill *, .badge')]
+    .filter((element) => element.clientWidth > 0 && element.scrollWidth > element.clientWidth)
+    .map((element) => element.textContent)`), [], 'Text does not fit in its button or label');
+}
+
 // Lists visible text whose contrast with the nearest solid background is below 4.5 to 1.
 function findLowContrast() {
   const channels = (color) => color.match(/[\d.]+/g).map(Number);
@@ -262,8 +269,22 @@ async function checkWidth(width, when) {
 }
 
 // Chrome cannot capture much more than 16,000 px at once, so very long pages are cut there.
+async function scrollToView(selector) {
+  await evaluate(`document.querySelector('${selector}').scrollIntoView({ block: 'center' });
+    new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))`);
+}
+
+// What a visitor sees in the window after scrolling, with the controls still in place.
+async function saveWindow(name, selector) {
+  await finishMotion();
+  await scrollToView(selector);
+  const { data } = await send('Page.captureScreenshot');
+  writeFileSync(join(screenshots, `${name}.png`), Buffer.from(data, 'base64'));
+}
+
 async function saveScreenshot(name, width) {
   await finishMotion();
+  await scrollToView('.masthead');
   const { cssContentSize } = await send('Page.getLayoutMetrics');
   const { data } = await send('Page.captureScreenshot', {
     captureBeyondViewport: true,
@@ -279,9 +300,13 @@ async function checkCase(example, size, width) {
   await useControls(example.steps);
   await checkResult(example);
   await checkContrast();
+  await checkOverflow();
   await saveScreenshot(`${example.name}-${size}`, width);
   await checkWidth(width, 'with details closed');
-  if (example.name === 'recommended') await checkResultControls();
+  if (example.name === 'recommended') {
+    await saveWindow(`window-${size}`, '.pictures');
+    await checkResultControls();
+  }
   await evaluate("document.querySelectorAll('details').forEach((details) => { details.open = true; })");
   await checkWidth(width, 'with details open');
   await checkContrast();

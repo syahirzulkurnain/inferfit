@@ -284,9 +284,9 @@ tbody th { width: 40%; font-weight: 400; }
   .hardware .tiles, .facts, .questions, .verdicts { grid-template-columns: 1fr 1fr; }
   .hardware .tile:last-child { grid-column: 1 / -1; }
   .tasks .tiles { grid-template-columns: minmax(0, 1fr); }
-  .tasks .tile { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 0.75rem; align-items: center; }
+  .tasks .tile { grid-template-columns: auto minmax(0, 1fr); column-gap: 0.75rem; }
   .tasks .tile svg { grid-column: 1; }
-  .task-result { grid-column: 3; justify-items: end; text-align: right; }
+  .task-result { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0.25rem 0.6rem; }
   .pick header { margin: -1.1rem -1.1rem 0; padding: 1.1rem; }
   .pictures, .insights ul, .upgrades ul { grid-template-columns: minmax(0, 1fr); }
   .picture figcaption { min-height: 0; }
