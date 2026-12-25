@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Find the local AI model your computer can use well for your task.">
+  <title>InferFit: find your AI fit</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#fit">Skip to your fit</a>
+
+  <header class="masthead">
+    <div class="wrap masthead-row">
+      <p class="wordmark">InferFit <span>beta</span></p>
+      <nav aria-label="Page">
+        <a href="#method">Method</a>
+        <a href="#limits">Limits</a>
+        <a href="#sources">Sources</a>
+      </nav>
+    </div>
+    <div class="wrap intro">
+      <h1>Find your AI fit.</h1>
+      <p>The biggest model your computer can load is not always the best one to use. InferFit finds one that runs at a comfortable speed and suits your task.</p>
+    </div>
+    <div class="tape-edge" aria-hidden="true"></div>
+  </header>
+
+  <main class="wrap layout">
+    <form id="form" class="panel" novalidate>
+      <fieldset>
+        <legend>1. Your computer</legend>
+        <div class="choices">
+          <label><input type="radio" name="type" value="apple"> <span>Apple Silicon Mac</span></label>
+          <label><input type="radio" name="type" value="nvidia"> <span>NVIDIA graphics card</span></label>
+          <label><input type="radio" name="type" value="amd"> <span>AMD graphics card</span></label>
+          <label><input type="radio" name="type" value="other"> <span>Another graphics card</span></label>
+          <label><input type="radio" name="type" value="none"> <span>No separate graphics card</span></label>
+        </div>
+
+        <div id="device-field" class="field" hidden>
+          <label for="device" id="device-label">Graphics card</label>
+          <select id="device"></select>
+        </div>
+
+        <div id="gpu-field" class="field" hidden>
+          <label for="gpu">Graphics card memory (GB)</label>
+          <input id="gpu" type="number" inputmode="decimal" min="1" max="1024" step="any" aria-describedby="gpu-error">
+          <p id="gpu-error" class="error"></p>
+        </div>
+
+        <div id="ram-field" class="field" hidden>
+          <label for="ram">Computer memory, or RAM (GB)</label>
+          <input id="ram" type="number" inputmode="decimal" min="1" max="1024" step="any" aria-describedby="ram-error">
+          <p id="ram-error" class="error"></p>
+        </div>
+
+        <div id="ram-type-field" class="field" hidden>
+          <label for="ram-type">RAM type</label>
+          <select id="ram-type">
+            <option value="">Not sure</option>
+            <option value="ddr4">DDR4</option>
+            <option value="ddr5">DDR5</option>
+          </select>
+        </div>
+
+        <details class="help">
+          <summary>Where do I find these?</summary>
+          <p><strong>Windows:</strong> open Task Manager, then Performance. Memory shows your RAM and its speed: about 3200 or lower is usually DDR4, 4800 or higher is DDR5. GPU shows the card and its dedicated memory.</p>
+          <p><strong>macOS:</strong> open the Apple menu, then About This Mac. It shows the chip and memory.</p>
+          <p><strong>Linux:</strong> run <code>free -h</code> for RAM. With an NVIDIA card, run <code>nvidia-smi</code> for its memory.</p>
+        </details>
+      </fieldset>
+
+      <fieldset>
+        <legend>2. Your task</legend>
+        <div class="choices">
+          <label><input type="radio" name="task" value="chat"> <span>Everyday chat and writing <small>Questions, emails, ideas</small></span></label>
+          <label><input type="radio" name="task" value="coding"> <span>Coding help <small>Explaining and writing code</small></span></label>
+          <label><input type="radio" name="task" value="documents"> <span>Long documents <small>Reports of about 18,000 words</small></span></label>
+          <label><input type="radio" name="task" value="images"> <span>Understanding images <small>Photos, charts, screenshots</small></span></label>
+        </div>
+      </fieldset>
+      <p class="private">Your answers stay in this page. Nothing is saved or sent.</p>
+    </form>
+
+    <section id="fit" aria-labelledby="fit-title" tabindex="-1">
+      <h2 id="fit-title">3. Your fit</h2>
+      <p id="announce" class="visually-hidden" role="status"></p>
+      <div id="results">
+        <noscript><p class="panel">InferFit needs JavaScript to do its calculations in your browser.</p></noscript>
+      </div>
+    </section>
+  </main>
+
+  <div class="wrap notes">
+    <section id="method">
+      <h2>How InferFit decides</h2>
+      <ol class="questions">
+        <li><h3>Can it load?</h3><p>The model file, a short conversation and some working space must fit in memory.</p></li>
+        <li><h3>Can it run?</h3><p>It must still fit with a conversation long enough for your task.</p></li>
+        <li><h3>Is it usable?</h3><p>It must write at least as fast as people read, and must not keep you waiting too long for the first word. For code we ask for twice that speed.</p></li>
+        <li><h3>Is it suitable?</h3><p>We check what the model's publisher says about your kind of task. Indirect support counts, but ranks lower.</p></li>
+      </ol>
+      <p>Models that pass are ordered by comfort first, then by the publisher's stated purpose, then by spare memory. Only then does size count, as a rough stand-in for ability. It is not a measure of quality.</p>
+      <details>
+        <summary>The calculation</summary>
+        <p><strong>Memory needed</strong> = model file + image file, for image tasks + conversation memory + 0.5 GiB working space.</p>
+        <p><strong>Memory available</strong> = 70% of memory on a Mac. On other computers, graphics card memory less 1 GiB, plus RAM less 4 GiB for the system.</p>
+        <p><strong>Writing speed</strong> starts from a published result for your device on one reference model, Llama 2 7B. We scale it by how much data each model reads for every token. A token is about three-quarters of a word.</p>
+        <p><strong>Wait</strong> is the time to read a typical prompt: 500 tokens for chat, 4,000 for code and 24,000 for long documents. It is unknown for images, and when part of the model runs from RAM.</p>
+        <p>We compared the method with 12 published results for the gpt-oss models and set the ranges from those. Ranges for other kinds of model, AMD cards and RAM are assumptions.</p>
+      </details>
+      <h3>What the labels mean</h3>
+      <dl id="status-meanings" class="meanings"></dl>
+    </section>
+
+    <section id="limits">
+      <h2>Known limits</h2>
+      <ul>
+        <li>We have not run these models on real hardware. Speeds are estimates scaled from results shared by the community.</li>
+        <li>Speeds are for a short conversation. Expect them to fall as it grows.</li>
+        <li>Suitability is our reading of what publishers say about their own models. We do not score quality.</li>
+        <li>The list has 16 models in one compressed size each. A better choice for you may not be in it.</li>
+        <li>Memory is worked out for one conversation in llama.cpp. Other apps, and Ollama's own copies of these files, can differ.</li>
+        <li>Keeping 4 GiB of RAM for the system is a guess. Close other large programs before you try a model marked tight.</li>
+        <li>Support in LM Studio is unknown for every model here.</li>
+        <li>Computers with several graphics cards are not covered. For an Intel Mac, choose "No separate graphics card".</li>
+      </ul>
+    </section>
+
+    <section id="sources">
+      <h2>Sources</h2>
+      <p>Each model's file, licence and publisher statement are linked in its own details. These sources are shared by all results. Checked on <span id="checked">the date in the catalogue</span>.</p>
+      <ul id="shared-sources"></ul>
+    </section>
+  </div>
+</body>
+</html>

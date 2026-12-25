@@ -140,7 +140,7 @@ Three computers, `chat`:
 | Budget | 11 GiB GPU + 28 GiB RAM | 11.2 GiB | 23 GiB GPU + 60 GiB RAM |
 | Recommended | Ministral 3 14B | Gemma 4 E4B | Gemma 4 26B-A4B |
 | Need | 9.42 GiB, 86% | 5.30 GiB, 47% | 16.73 GiB, 73% |
-| Speed | 26–37 tok/s | 12–18 tok/s | over 100 tok/s |
+| Speed | 26–37 tok/s | 13–18 tok/s | over 100 tok/s |
 | Wait | 0.5–1.9 s | 2.3–7.2 s | under 1 s |
 | Largest that loads | Qwen3.6 35B-A3B | Ministral 3 14B | gpt-oss 120B |
 | Why not | Needs 21.33 GiB, so it splits into RAM and is borderline | 4.8–6.9 tok/s and up to a 21 s wait | Needs 59.84 GiB, so it splits into RAM and is borderline |
