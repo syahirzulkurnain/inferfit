@@ -27,7 +27,7 @@ On a phone:
 
 <img src="docs/images/start-phone.png" alt="InferFit start page on a phone" width="320">
 
-The screenshots show the v0.1.1-beta design. The design refresh changes the look, not the behaviour, and new screenshots will replace these when the project's CI check next runs.
+The screenshots show the v0.1.1-beta design. The design refresh changes the look, not the behaviour. The CI check produces new screenshots as a download; they replace these images when someone copies them into docs/images.
 
 ## Download
 
