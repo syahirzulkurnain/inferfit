@@ -31,7 +31,7 @@
 
   <main class="wrap">
     <form id="form" class="workspace" novalidate>
-      <section class="sheet hardware" aria-labelledby="hardware-title">
+      <section id="hardware" class="sheet hardware" aria-labelledby="hardware-title">
         <h2 id="hardware-title">Your computer</h2>
         <fieldset>
           <legend>What kind is it?</legend>
@@ -107,10 +107,10 @@
         <fieldset class="sheet tasks">
           <legend>What would you use it for?</legend>
           <div class="tiles">
-          <label class="tile"><input type="radio" name="task" value="chat" checked><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M5 4h22v13H15l-5 4v-4H5zM10 9h12M10 12.5h8"/></svg><span>Everyday chat <small>Questions, emails, ideas</small> <small class="task-result" id="task-chat"></small></span></label>
-          <label class="tile"><input type="radio" name="task" value="coding"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M11 6l-6 6 6 6M21 6l6 6-6 6M18 4l-4 16"/></svg><span>Coding help <small>Explaining and writing code</small> <small class="task-result" id="task-coding"></small></span></label>
-          <label class="tile"><input type="radio" name="task" value="documents"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M9 2h10l5 5v15H9zM19 2v5h5M12.5 11h8M12.5 14.5h8M12.5 18h5"/></svg><span>Long documents <small>Reports of about 18,000 words</small> <small class="task-result" id="task-documents"></small></span></label>
-          <label class="tile"><input type="radio" name="task" value="images"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M4 4h24v16H4zM4 17l7-7 6 6 4-4 7 6M21.5 8.5h.1"/></svg><span>Images <small>Photos, charts, screenshots</small> <small class="task-result" id="task-images"></small></span></label>
+          <label class="tile"><input type="radio" name="task" value="chat" checked><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M5 4h22v13H15l-5 4v-4H5zM10 9h12M10 12.5h8"/></svg><span>Everyday chat <small>Questions, emails</small></span><span class="task-result" id="task-chat"></span></label>
+          <label class="tile"><input type="radio" name="task" value="coding"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M11 6l-6 6 6 6M21 6l6 6-6 6M18 4l-4 16"/></svg><span>Coding help <small>Explain and write code</small></span><span class="task-result" id="task-coding"></span></label>
+          <label class="tile"><input type="radio" name="task" value="documents"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M9 2h10l5 5v15H9zM19 2v5h5M12.5 11h8M12.5 14.5h8M12.5 18h5"/></svg><span>Long documents <small>About 18,000 words</small></span><span class="task-result" id="task-documents"></span></label>
+          <label class="tile"><input type="radio" name="task" value="images"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M4 4h24v16H4zM4 17l7-7 6 6 4-4 7 6M21.5 8.5h.1"/></svg><span>Images <small>Photos, charts</small></span><span class="task-result" id="task-images"></span></label>
           </div>
         </fieldset>
         <p id="announce" class="visually-hidden" role="status"></p>

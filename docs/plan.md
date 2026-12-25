@@ -184,7 +184,7 @@ On the same M1, `documents` changes the answer. Gemma 4 E4B could take 111 to 34
 - No upgrade is shown if the speed is unknown, because there is nothing to compare.
 - First match wins: more or fewer models that should work well, more that are worth a try, a different first choice, no change.
 
-**Next steps.** The lighter model offered is the best-ranked one that is both faster and smaller than the first choice. If the speed is unknown, the first test is the smallest model that fits, and the page says that this is not a ranking.
+**Next steps.** The lighter model offered is the best-ranked one that is both faster and smaller than the first choice. If the speed is unknown, the first test is the smallest model that fits, then the next size up. The page says that this is not a ranking.
 
 ## 3. The page
 

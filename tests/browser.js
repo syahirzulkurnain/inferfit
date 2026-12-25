@@ -48,7 +48,8 @@ const CASES = [
   {
     name: 'not-listed',
     steps: [['type', 'nvidia'], ['device', 'not-listed'], ['gpu', '12'], ['ram', '16']],
-    expected: ['we cannot say how fast', 'speed unknown', 'This is not a ranking', 'would fit entirely on the graphics card'],
+    expected: ['we cannot say how fast', 'speed unknown', 'This is not a ranking', 'would fit entirely on the graphics card',
+      'Test your speed with Qwen3.5 2B'],
     absent: ['Best match', 'Worth trying first', 'Would an upgrade help?'],
     announced: 'we cannot say how fast',
   },

@@ -66,7 +66,8 @@ export function waitText(wait) {
 export function paceText(speed) {
   const { timesReading } = paceOf(speed);
   if (timesReading > 10) return 'More than 10 times as fast as most people read';
-  if (timesReading >= 1.2) return `At least ${timesReading.toFixed(1)} times as fast as most people read`;
+  if (timesReading >= 3) return `At least ${Math.floor(timesReading)} times as fast as most people read`;
+  if (timesReading >= 1.2) return `At least ${(Math.floor(timesReading * 10) / 10).toFixed(1)} times as fast as most people read`;
   if (timesReading >= 1) return 'About as fast as most people read';
   return 'At times slower than most people read';
 }
@@ -116,7 +117,7 @@ const CAUSES = {
   'may write slowly': () => 'it may write more slowly than this task needs',
   'unknown wait': () => 'we do not know how long you would wait for the first word',
   'may wait long': (result, task) =>
-    `the first word could take up to ${short(result.wait.longest)} seconds, over our limit of ${TASKS[task].maxWait}`,
+    `the first word could take up to ${Math.ceil(result.wait.longest)} seconds, over our limit of ${TASKS[task].maxWait}`,
 };
 
 export function borderlineText(result, task) {

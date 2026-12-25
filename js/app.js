@@ -309,7 +309,7 @@ function detailsLink({ model }) {
 function exampleNote(computer) {
   return el('p', { class: 'example' },
     el('strong', {}, 'Example only.'),
-    ` This is ${computerText(computer)}, not your computer. Choose yours to replace it.`);
+    ` These results are for ${computerText(computer)}, not your computer. Choose yours to replace them.`);
 }
 
 // One square for each model, then the count of each level.
@@ -332,7 +332,7 @@ function bestCard(result, computer, task, title) {
     el('header', {},
       el('p', { class: 'pick-title' }, `${title} for ${TASK_NAMES[task]}`),
       el('h3', {}, model.name),
-      el('p', {}, `By ${PUBLISHERS[model.publisher]} `, badge(LEVELS[levelOf(result)]))),
+      el('p', { class: 'publisher' }, `By ${PUBLISHERS[model.publisher]}`, badge(LEVELS[levelOf(result)]))),
     el('div', { class: 'pictures' }, memoryPicture(result, computer, task), pacePicture(result)),
     el('dl', { class: 'facts' },
       fact('Writing speed', speedText(result.speed), 'estimated'),
@@ -409,11 +409,11 @@ function thinkingNote(model) {
 }
 
 // The Ollama command runs a shorter conversation than the result assumes, unless told otherwise.
-function trySteps(result, task, lighter) {
+function trySteps(result, task, lighter, larger = null) {
   const { model } = result;
   const step = (title, ...content) => el('li', {}, el('h3', {}, title), ...content);
   return el('section', { class: 'sheet steps' },
-    el('h2', {}, `Try ${model.name}`),
+    el('h2', {}, larger ? `Test your speed with ${model.name}` : `Try ${model.name}`),
     el('ol', {},
       step('Install Ollama', el('p', {}, 'It is an app that downloads and runs models on your own computer. Get it from ',
         el('a', { href: 'https://ollama.com/download' }, 'ollama.com'), '.')),
@@ -422,8 +422,9 @@ function trySteps(result, task, lighter) {
       step('Set the conversation length', el('p', {}, 'Type this before your first message. Without it, Ollama may use a shorter conversation and lose part of your text.'),
         command(`/set parameter num_ctx ${TASKS[task].context}`)),
       step('Give it a real job', el('p', {}, 'Ask for something you know well, so you can judge the answer.',
-        lighter ? ` If it feels slow, try ${lighter.model.name}, which is smaller and faster:` : null),
-        lighter ? command(`ollama run ${lighter.model.runtimes.ollama.value}`) : null)),
+        lighter ? ` If it feels slow, try ${lighter.model.name}, which is smaller and faster:` : null,
+        larger ? ` If it writes quickly, move up to the next size, ${larger.model.name}:` : null),
+        lighter || larger ? command(`ollama run ${(lighter ?? larger).model.runtimes.ollama.value}`) : null)),
     el('p', { class: 'hint' }, 'Ollama’s copy may be larger than the file we list and need more memory. For other apps, download the ',
       el('a', { href: model.sources.file }, 'model file'), '. The publisher describes it in the ',
       el('a', { href: model.sources.card }, 'model card'), '.'));
@@ -506,7 +507,7 @@ function showResults(computer, task, isExample) {
   panels.push(insightPanel(insights(catalogue, computer, task, assessment)), upgradePanel(options, task));
   if (isExample) panels.push(exampleSteps());
   else if (pick) panels.push(trySteps(pick, task, lighterChoice(ranked)));
-  else if (smallest.length) panels.push(trySteps(smallest[0], task, null));
+  else if (smallest.length) panels.push(trySteps(smallest[0], task, null, smallest[1]));
   else panels.push(noFitSteps(computer, task, options.length > 0));
   panels.push(allModels(all, computer, task));
   if (computer.device) panels.push(el('details', { class: 'sheet' },
@@ -514,7 +515,7 @@ function showResults(computer, task, isExample) {
 
   showTasks(computer);
   results.replaceChildren(...panels.filter(Boolean));
-  byId('peek').textContent = `${isExample ? 'Example: ' : ''}${pick ? `${pickTitle}: ${pick.model.name}` : OUTCOMES[outcome][0]}`;
+  byId('peek').textContent = pick ? `${isExample ? 'Example result' : pickTitle}: ${pick.model.name}` : OUTCOMES[outcome][0];
   announce(`${isExample ? 'Example. ' : ''}${title}${pick ? ` ${pickTitle}: ${pick.model.name}.` : ''}`);
 }
 
@@ -559,6 +560,12 @@ function showReference() {
     el('li', {}, el('a', { href: url }, SOURCE_NAMES[key]))));
 }
 
+// Keeps the controls in view while the results scroll. A panel taller than the window stops at its bottom edge.
+function placePanel() {
+  const panel = byId('hardware');
+  panel.style.top = `${Math.min(16, window.innerHeight - panel.offsetHeight - 16)}px`;
+}
+
 function handleInput({ target }) {
   if (target.name === 'type') showFieldsFor(target.value);
   if (target.name === 'device') showDevice();
@@ -582,6 +589,8 @@ async function start() {
   }
   showReference();
   if (chosen('type')) showFieldsFor(chosen('type'));
+  new ResizeObserver(placePanel).observe(byId('hardware'));
+  window.addEventListener('resize', placePanel);
   form.addEventListener('input', handleInput);
   form.addEventListener('focusout', ({ target }) => {
     if (!['gpu', 'ram'].includes(target.id)) return;

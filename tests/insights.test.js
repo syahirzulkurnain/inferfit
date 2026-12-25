@@ -61,6 +61,8 @@ test('every borderline result states a cause, and no other result does', () => {
       assert.equal(borderlineCauses(result, task).length > 0, isBorderline);
       const [, , [, , reason]] = verdictsFor(result, task);
       assert.equal(reason.includes('It is borderline because'), isBorderline);
+      const [, wait, limit] = reason.match(/up to (\d+) seconds, over our limit of (\d+)/) ?? [];
+      if (wait) assert.ok(Number(wait) > Number(limit), reason);
     }
   });
 });
@@ -88,6 +90,7 @@ test('pace: compared with reading, and as the time for 300 words', () => {
   assert.match(paceText({ slow: 5, fast: 9 }), /^At times slower/);
   assert.match(paceText({ slow: 5.3, fast: 9 }), /^About as fast/);
   assert.match(paceText({ slow: 10.6, fast: 20 }), /^At least 2.0 times/);
+  assert.match(paceText({ slow: 26.4, fast: 30 }), /^At least 4 times/);
   assert.match(paceText({ slow: 60, fast: 90 }), /^More than 10 times/);
 });
 
