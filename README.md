@@ -11,7 +11,7 @@ For each of 16 models it answers four questions:
 
 It then recommends one model, explains why the largest one that loads was not chosen, and shows the source of each figure.
 
-Status: v0.1.0 beta, in development.
+Status: v0.1.0-beta, a prerelease for testing.
 
 ## Run it
 

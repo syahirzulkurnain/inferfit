@@ -441,7 +441,7 @@ function showResults(computer, task) {
     el('summary', {}, `Speed figures used for ${computer.device.name}`), deviceFigures(computer.device)));
   panels.push(allModels(all, task));
   results.replaceChildren(...panels);
-  announce(`For ${TASK_NAMES[task]}: ${summary}`);
+  announce(`For ${computerText(computer)}, ${TASK_NAMES[task]}: ${summary}`);
 }
 
 function showWaiting(message) {
