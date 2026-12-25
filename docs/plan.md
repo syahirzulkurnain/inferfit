@@ -90,12 +90,13 @@ wait         = prompt tokens ÷ (device promptTps × reference parameters ÷ act
 | `f`, mixture-of-experts model | 0.6 | 0.9 |
 | `r`, ordinary model | 0.5 | 0.8 |
 | `r`, mixture-of-experts model | 0.3 without a GPU, 0.5 when split | 0.72 |
-| `p`, Apple | 0.45 | 1.4 |
+| `p`, Apple M1 to M4 | 0.45 | 1.4 |
+| `p`, Apple M5 | 0.2 | 1.4 |
 | `p`, NVIDIA, AMD | 0.25 | 1.0 |
 
 For split models, halve the slow end of the final speed. Show speeds as a range, and anything above 100 as "over 100". The wait is calculated only when the whole model is on the GPU. Otherwise it is unknown.
 
-**How the factors were checked.** We compared the formula with 12 [published gpt-oss results](https://github.com/ggml-org/llama.cpp/discussions/15396). Measured writing speed was 0.66 to 0.89 of the formula. Prompt speed was 0.49 to 1.38 on Apple and 0.26 to 0.64 on NVIDIA. The other factors are *assumptions*: ordinary models, AMD, RAM and split.
+**How the factors were checked.** We compared the formula with 12 [published gpt-oss results](https://github.com/ggml-org/llama.cpp/discussions/15396). Measured writing speed was 0.66 to 0.89 of the formula. Prompt speed was 0.49 to 1.38 on Apple and 0.26 to 0.64 on NVIDIA. The M5 slow end comes from community tests of [Gemma 4](https://gist.github.com/selfup/8954c1850d9103dce94e8d191f57a119) and [Ministral 3](https://gist.github.com/selfup/2702d6bbda4472ce165a1050d4d674d3) on a 36 GB M5 Max, where prompt speed fell sharply as the prompt grew. The other factors are *assumptions*: ordinary models, AMD, RAM and split.
 
 Usable verdict, first match wins:
 
@@ -140,7 +141,7 @@ Three computers, `chat`:
 | Budget | 11 GiB GPU + 28 GiB RAM | 11.2 GiB | 23 GiB GPU + 60 GiB RAM |
 | Recommended | Ministral 3 14B | Gemma 4 E4B | Gemma 4 26B-A4B |
 | Need | 9.42 GiB, 86% | 5.30 GiB, 47% | 16.73 GiB, 73% |
-| Speed | 26–37 tok/s | 12–18 tok/s | over 100 tok/s |
+| Speed | 26–37 tok/s | 13–18 tok/s | over 100 tok/s |
 | Wait | 0.5–1.9 s | 2.3–7.2 s | under 1 s |
 | Largest that loads | Qwen3.6 35B-A3B | Ministral 3 14B | gpt-oss 120B |
 | Why not | Needs 21.33 GiB, so it splits into RAM and is borderline | 4.8–6.9 tok/s and up to a 21 s wait | Needs 59.84 GiB, so it splits into RAM and is borderline |
@@ -153,16 +154,17 @@ On the same M1, `documents` changes the answer. Gemma 4 E4B could take 111 to 34
 
 One page, three steps:
 
-1. **Your computer.** Choose the type, device and memory. Each field says where to find the value on Windows, macOS or Linux. No automatic detection: browsers [round the memory figure](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/deviceMemory) and may hide the GPU. A wrong guess would be worse than one question.
+1. **Your computer.** Choose the type, device and memory. Each field says where to find the value on Windows, macOS or Linux. The device list starts at "Choose one", and there are no results until a device or "Not listed" is chosen. No automatic detection: browsers [round the memory figure](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/deviceMemory) and may hide the GPU. A wrong guess would be worse than one question.
 2. **Your task.** Four cards: everyday chat and writing, coding help, long documents, understanding images.
 3. **Your fit.**
-   - The recommendation, with its four verdicts, a memory bar, speed range, wait, licence, download size, Ollama tag and model link.
+   - The recommendation, with its four verdicts, a memory bar, speed range, wait, licence, model file size and model link. It names the computer it was worked out for.
+   - Ollama steps: the command, then `/set parameter num_ctx` with the task's context. Ollama's [default](https://docs.ollama.com/context-length) can be as low as 4k.
    - "Why not something bigger?"
    - Up to two alternatives.
    - All 16 models in a table with the four verdicts. Each row opens to show the calculation, statuses and sources.
    - If nothing fits, say what is short. If speed is unknown, list what runs without a top pick.
 
-If the model writes hidden reasoning by default (`thinking` = `on`), say that answers take longer than the figures suggest. Results update when an input changes. A Method section explains the formulas and limits.
+If the model can write hidden reasoning (`thinking` is `on`, `optional` or `off`), say that answers can take longer than the figures suggest, because Ollama turns it on for models that support it. Give the option that turns it off, `--think=false`. The gpt-oss models can only shorten it, with `--think=low`. Results update when an input changes. A Method section explains the formulas and limits.
 
 It must work at 360 px width and by keyboard, with visible focus, labelled fields and readable contrast. Verdicts use words and symbols as well as colour.
 
@@ -177,6 +179,8 @@ js/assess.js      calculation and ranking only, no page access
 js/app.js         form and results
 data/catalogue.json
 tests/assess.test.js
+tests/browser.js            page check in real Chrome
+.github/workflows/check.yml runs both on pull requests
 ```
 
 - Use relative paths, so that it can later be served from a subfolder. It needs a web server, because browsers block modules opened from disk.
@@ -193,8 +197,12 @@ Automatic detection, multiple GPUs, Intel GPUs by name, Intel Macs with a GPU, o
 - Nothing was run on real hardware. Speeds are scaled from community results for one older model, Llama 2 7B.
 - Speeds are for a short conversation. They fall as the conversation grows.
 - The desktop RTX 4060 uses laptop RTX 4060 speeds, marked estimated.
-- Apple figures use the lowest GPU core count listed for each chip. Some are from old llama.cpp builds, so newer ones may be faster.
+- Graphics card speeds are for desktop cards. Laptop cards with the same name are slower and may have less memory, so the page asks laptop owners to choose "Not listed".
+- Apple figures use the lowest GPU core count listed for each chip. For the M5 Max that is the 40-core version, so the 32-core version is slower than shown. Some are from old llama.cpp builds, so newer ones may be faster.
 - Memory assumes one conversation, llama.cpp and the listed file. Ollama's file may differ in size. llama.cpp's saved context checkpoints can use extra RAM.
+- Speed from RAM assumes two memory channels. One memory stick gives about half.
+- Split mixture-of-experts models may run better than shown.
+- Larger batch settings in llama.cpp need more than 0.5 GiB of working space.
 - The 4 GiB kept for the system is a guess. Other open programs change it.
 - Granite's card says 512K context, but its files say 131,072. We use the lower figure.
 - Release dates are the creation dates of the publishers' repositories.
@@ -239,5 +247,6 @@ Rules and page:
 | 21 | Network panel while using the page | Requests only to the site itself |
 | 22 | 360 px width, and keyboard only | No sideways page scroll. Every step can be completed |
 | 23 | Case 13 result title | "Worth trying", not "Recommended" |
+| 24 | A type is chosen, but no card or chip | A request to choose one, and no result |
 
 The expected values come from a separate throwaway calculation of this method. The byte totals in cases 1 and 2 were also worked by hand above. If a build disagrees, check the formulas here first.
