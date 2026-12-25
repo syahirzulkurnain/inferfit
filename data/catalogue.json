@@ -702,7 +702,7 @@
      "quote": "making it ideal for chat and instruction based use cases"
     },
     "coding": {
-     "level": { "value": "none", "status": "estimated", "source": "card", "note": "No supporting statement found in the card." },
+     "level": { "value": "none", "status": "estimated", "source": "card", "note": "The card does not name coding as a use. It lists coding benchmark results only for the Reasoning versions." },
      "quote": null
     },
     "documents": {
@@ -756,7 +756,7 @@
      "quote": "making it ideal for chat and instruction based use cases"
     },
     "coding": {
-     "level": { "value": "none", "status": "estimated", "source": "card", "note": "No supporting statement found in the card." },
+     "level": { "value": "none", "status": "estimated", "source": "card", "note": "The card does not name coding as a use. It lists coding benchmark results only for the Reasoning versions." },
      "quote": null
     },
     "documents": {
@@ -1185,7 +1185,7 @@
    "kind": "apple",
    "memoryGiB": { "value": null, "status": "unknown", "source": null, "note": "Chosen by the user." },
    "promptTps": { "value": 3219.99, "status": "verified", "source": "apple" },
-   "generateTps": { "value": 119.92, "status": "verified", "source": "apple" }
+   "generateTps": { "value": 119.92, "status": "verified", "source": "apple", "note": "Measured on the 40-core M5 Max. The 32-core version is slower." }
   }
  ]
 }

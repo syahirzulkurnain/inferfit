@@ -23,11 +23,15 @@ const USABLE_ORDER = { comfortable: 3, acceptable: 2, borderline: 1 };
 const EVIDENCE_ORDER = { strong: 2, partial: 1 };
 
 // A computer is { type, device, gpuGiB, ramGiB, ramType }.
-// type: apple, nvidia, amd, other or none. device: a catalogue device, or null if not listed.
+// type: apple, nvidia, amd, other or none.
+// device: a catalogue device, null if not listed, or undefined if not chosen yet.
 export function findProblems(computer) {
   const problems = [];
   const hasGpuMemory = ['nvidia', 'amd', 'other'].includes(computer.type);
-  if (hasGpuMemory && !isMemorySize(computer.gpuGiB)) {
+  if (computer.device === undefined) {
+    const part = computer.type === 'apple' ? 'chip' : 'graphics card';
+    problems.push({ field: 'device', message: `Choose your ${part}, or "Not listed".` });
+  } else if (hasGpuMemory && !isMemorySize(computer.gpuGiB)) {
     problems.push({ field: 'gpu', message: 'Enter your graphics card memory as a number of GB, from 1 to 1024.' });
   }
   if (!isMemorySize(computer.ramGiB)) {
@@ -114,13 +118,19 @@ function writingSpeed(model, computer, place, reference) {
   return { slow: place.where === 'split' ? slow / 2 : slow, fast };
 }
 
+// M5 chips read short prompts fast but slow down sharply on long ones.
+function promptFactors({ type, device }) {
+  if (type !== 'apple') return [0.25, 1];
+  return device.id.startsWith('m5') ? [0.2, 1.4] : [0.45, 1.4];
+}
+
 // Seconds before the first word as { shortest, longest }, or null if unknown.
 function promptWait(model, computer, place, task, reference) {
   const prompt = TASKS[task].prompt;
   if (!prompt || place.where !== 'gpu' || !computer.device) return null;
   const rate =
     (computer.device.promptTps.value * reference.parameters.value) / model.activeParameters.value;
-  const [slowFactor, fastFactor] = computer.type === 'apple' ? [0.45, 1.4] : [0.25, 1];
+  const [slowFactor, fastFactor] = promptFactors(computer);
   return { shortest: prompt / (rate * fastFactor), longest: prompt / (rate * slowFactor) };
 }
 

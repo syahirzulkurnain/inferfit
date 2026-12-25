@@ -39,6 +39,7 @@ const form = document.querySelector('#form');
 const byId = (id) => document.getElementById(id);
 const results = byId('results');
 let catalogue;
+let announceTimer;
 
 // Builds an element. Text is always added as text, never as HTML.
 function el(tag, attributes = {}, ...children) {
@@ -58,10 +59,17 @@ function numberFrom(input) {
   return input.value.trim() === '' ? NaN : Number(input.value);
 }
 
+// Undefined means the person has not chosen yet. Null means the device has no figures.
+function readDevice() {
+  const id = byId('device').value;
+  if (byId('device-field').hidden || id === 'not-listed') return null;
+  return catalogue.devices.find((device) => device.id === id);
+}
+
 function readComputer() {
   return {
     type: chosen('type'),
-    device: catalogue.devices.find((device) => device.id === byId('device').value) ?? null,
+    device: readDevice(),
     gpuGiB: numberFrom(byId('gpu')),
     ramGiB: numberFrom(byId('ram')),
     ramType: byId('ram-type').value || null,
@@ -72,24 +80,28 @@ function showFieldsFor(type) {
   const devices = catalogue.devices.filter((device) => device.kind === type);
   byId('device-label').textContent = type === 'apple' ? 'Chip' : 'Graphics card';
   byId('device').replaceChildren(
+    el('option', { value: '' }, 'Choose one'),
     ...devices.map((device) => el('option', { value: device.id }, device.name)),
-    el('option', { value: '' }, 'Not listed'),
+    el('option', { value: 'not-listed' }, 'Not listed'),
   );
   byId('device-field').hidden = devices.length === 0;
   byId('gpu-field').hidden = type === 'apple' || type === 'none';
   byId('ram-field').hidden = false;
   byId('ram-type-field').hidden = type === 'apple';
-  fillGpuMemory();
+  byId('laptop-note').hidden = type === 'apple';
+  delete byId('device').dataset.visited;
+  showDevice();
 }
 
-function fillGpuMemory() {
-  const { device } = readComputer();
+function showDevice() {
+  const device = readDevice();
   byId('gpu').value = device?.memoryGiB.value ?? '';
+  byId('device-note').textContent = device?.generateTps.note ?? '';
 }
 
 // An empty field is only marked as wrong once the person has left it.
 function showFieldErrors(problems) {
-  for (const id of ['gpu', 'ram']) {
+  for (const id of ['device', 'gpu', 'ram']) {
     const input = byId(id);
     const problem = problems.find(({ field }) => field === id);
     const visible = problem && (input.value !== '' || input.dataset.visited);
@@ -147,7 +159,7 @@ function suitableReason({ model, suitable }, task) {
   if (task === 'images' && model.visionBytes.value === null) return 'It has no image file, so we treat it as text only.';
   const evidence = model.tasks[task];
   if (evidence.quote) return `The publisher says: “${evidence.quote.replaceAll('**', '')}”.`;
-  return suitable === 'none' ? 'The publisher does not mention this kind of task.' : evidence.level.note;
+  return suitable === 'none' ? 'The publisher does not name this kind of task as an intended use.' : evidence.level.note;
 }
 
 function largerModelText(larger, pick, task) {
@@ -296,6 +308,44 @@ function deviceFigures(device) {
 
 // Results
 
+// Waits until typing stops, so a screen reader hears one message per change.
+function announce(message) {
+  clearTimeout(announceTimer);
+  announceTimer = setTimeout(() => { byId('announce').textContent = message; }, 700);
+}
+
+function computerText(computer) {
+  const parts = [];
+  if (computer.device) parts.push(computer.device.name);
+  if (!byId('gpu-field').hidden) parts.push(`${computer.gpuGiB} GB of graphics memory`);
+  parts.push(`${computer.ramGiB} GB of ${computer.type === 'apple' ? 'memory' : 'RAM'}`);
+  return parts.join(', ');
+}
+
+// The Ollama command runs a shorter conversation than the result assumes, unless told otherwise.
+function ollamaSteps(model, task) {
+  const context = TASKS[task].context;
+  const thinking = {
+    on: 'This model reasons in hidden text before it answers',
+    optional: 'Ollama may turn on hidden reasoning for this model',
+    off: 'Ollama may turn on hidden reasoning for this model',
+  }[model.thinking.value];
+  const [option, effect] = model.publisher === 'openai'
+    ? ['--think=low', 'shorten it']
+    : ['--think=false', 'turn it off'];
+  return el('section', { class: 'try' },
+    el('h4', {}, 'Try it with Ollama'),
+    el('ol', {},
+      el('li', {}, 'Start the model: ', el('code', {}, `ollama run ${model.runtimes.ollama.value}`)),
+      el('li', {}, 'Before your first message, set the conversation length this result assumes: ',
+        el('code', {}, `/set parameter num_ctx ${context}`))),
+    el('p', {}, 'Without step 2, Ollama may use a shorter conversation and lose part of your text. Ollama’s copy may also be larger than the file above and need more memory.'),
+    thinking
+      ? el('p', { class: 'aside' }, `${thinking}, so answers can take longer than these figures suggest. To ${effect}, add `,
+        el('code', {}, option), ' to the command in step 1.')
+      : null);
+}
+
 function pickCard(result, computer, task, title) {
   const { model } = result;
   const fact = (name, figure, value) =>
@@ -305,21 +355,20 @@ function pickCard(result, computer, task, title) {
   return el('article', { class: 'panel pick' },
     el('p', { class: 'pick-title' }, `${title} for ${TASK_NAMES[task]}`),
     el('h3', {}, model.name),
+    el('p', {}, `For ${computerText(computer)}.`,
+      computer.device?.generateTps.note ? ` ${computer.device.generateTps.note}` : null),
     verdictList(result, task),
     tape(result, computer, task),
     el('dl', { class: 'facts' },
       fact('Writing speed', estimated, speedText(result.speed)),
       fact('Wait for first word', result.wait ? estimated : unknown, waitText(result.wait)),
-      fact('Download', model.fileBytes, gib(partsFor(result, task)
+      fact('Model file size', model.fileBytes, gib(partsFor(result, task)
         .filter(([kind]) => kind === 'file' || kind === 'vision')
         .reduce((sum, [, , bytes]) => sum + bytes, 0))),
       fact('Licence', model.licence, model.licence.value)),
-    model.thinking.value === 'on'
-      ? el('p', { class: 'aside' }, 'This model reasons in hidden text before it answers, unless you turn that off. Answers take longer than these figures suggest.')
-      : null,
-    el('p', {}, 'To try it with Ollama, run ', el('code', {}, `ollama run ${model.runtimes.ollama.value}`),
-      '. Or download the ', el('a', { href: model.sources.file }, 'model file'),
-      ' or read the ', el('a', { href: model.sources.card }, 'model card'), '.'));
+    ollamaSteps(model, task),
+    el('p', {}, 'For other apps, download the ', el('a', { href: model.sources.file }, 'model file'),
+      '. The publisher describes it in the ', el('a', { href: model.sources.card }, 'model card'), '.'));
 }
 
 function largerPanel(largest, pick, task) {
@@ -371,7 +420,7 @@ function showResults(computer, task) {
   if (ranked.length) {
     const title = outcome === 'recommended' ? 'Recommended' : 'Worth trying';
     const [pick, ...others] = ranked;
-    summary = `${title}: ${pick.model.name}.`;
+    summary = `${title}: ${pick.model.name}. Uses ${gib(pick.need)} of ${gib(pick.run.budget)}.`;
     panels.push(pickCard(pick, computer, task, title), largerPanel(largest, pick, task));
     if (others.length) panels.push(alternativesPanel(others.slice(0, 2)));
   } else if (outcome === 'speed unknown') {
@@ -392,7 +441,7 @@ function showResults(computer, task) {
     el('summary', {}, `Speed figures used for ${computer.device.name}`), deviceFigures(computer.device)));
   panels.push(allModels(all, task));
   results.replaceChildren(...panels);
-  byId('announce').textContent = summary;
+  announce(`For ${TASK_NAMES[task]}: ${summary}`);
 }
 
 function showWaiting(message) {
@@ -400,7 +449,7 @@ function showWaiting(message) {
     el('p', {}, message),
     el('ul', {}, ['Can it load?', 'Can it run?', 'Is it usable?', 'Is it suitable?'].map((question) =>
       el('li', {}, question)))));
-  byId('announce').textContent = message;
+  announce(message);
 }
 
 function update() {
@@ -437,11 +486,11 @@ async function start() {
   if (chosen('type')) showFieldsFor(chosen('type'));
   form.addEventListener('input', (event) => {
     if (event.target.name === 'type') showFieldsFor(event.target.value);
-    if (event.target.id === 'device') fillGpuMemory();
+    if (event.target.id === 'device') showDevice();
     update();
   });
   form.addEventListener('focusout', (event) => {
-    if (event.target.type !== 'number') return;
+    if (!['device', 'gpu', 'ram'].includes(event.target.id)) return;
     event.target.dataset.visited = 'true';
     showFieldErrors(findProblems(readComputer()));
   });

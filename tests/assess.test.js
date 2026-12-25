@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  GIB, TASKS, assessModel, findProblems, fitAgainst, memoryNeeded, placeInMemory, recommend, whyNotLarger,
+  GIB, TASKS, assessModel, findProblems, fitAgainst, memoryBudget, memoryNeeded, placeInMemory, recommend,
+  whyNotLarger,
 } from '../js/assess.js';
 
 const catalogue = JSON.parse(readFileSync(new URL('../data/catalogue.json', import.meta.url), 'utf8'));
@@ -108,6 +109,12 @@ test('case 19: memory that makes no sense is refused', () => {
   assert.deepEqual(findProblems(m1), []);
 });
 
+test('a card or chip must be chosen, but may be "not listed"', () => {
+  assert.deepEqual(findProblems({ ...rtx3060, device: undefined }).map((problem) => problem.field), ['device']);
+  assert.deepEqual(findProblems({ ...m1, device: undefined }).map((problem) => problem.field), ['device']);
+  assert.deepEqual(findProblems({ ...rtx3060, device: null }), []);
+});
+
 test('case 23: a borderline first choice is only worth trying', () => {
   assert.equal(recommend(catalogue, noGpu, 'chat').outcome, 'worth trying');
   assert.equal(recommend(catalogue, rtx3060, 'chat').outcome, 'recommended');
@@ -140,4 +147,158 @@ test('the reason for not choosing the largest model follows the four questions',
   assert.equal(reason(m1, 'coding'), 'not usable');
   assert.equal(reason(rtx3060, 'chat'), 'less usable');
   assert.equal(reason({ type: 'apple', device: device('m4'), ramGiB: 24 }, 'images'), 'not suitable');
+});
+
+test('memory available for each kind of computer', () => {
+  const inGiB = (computer) => {
+    const { gpu, ram } = memoryBudget(computer);
+    return [gpu / GIB, ram / GIB];
+  };
+  assert.deepEqual(inGiB({ type: 'apple', ramGiB: 10 }), [7, 0]);
+  for (const type of ['nvidia', 'amd', 'other']) {
+    assert.deepEqual(inGiB({ type, gpuGiB: 12, ramGiB: 32 }), [11, 28]);
+  }
+  assert.deepEqual(inGiB({ type: 'none', ramGiB: 16 }), [0, 12]);
+  assert.deepEqual(inGiB({ type: 'none', ramGiB: 2 }), [0, 0]);
+});
+
+test('loading is judged with a 4,096 token conversation', () => {
+  const large = model('qwen3.6-35b-a3b');
+  const { load } = assessModel(large, rtx3060, 'chat', catalogue.reference);
+  const expected = 1 - (11 * GIB) / memoryNeeded(large, 4096, 'chat');
+  assert.ok(Math.abs(load.ramShare - expected) < 1e-9);
+});
+
+// Expected values were worked out from the formulas in docs/plan.md, separately from the app.
+const m5Max = { type: 'apple', device: device('m5-max'), ramGiB: 64 };
+const speedCases = [
+  ['ordinary model, split', 'ministral-3-14b', rtx4060, 'chat', [6.11, 18.57], null],
+  ['mixture of experts, split', 'qwen3.6-35b-a3b', rtx3060, 'chat', [8.66, 25.08], null],
+  ['ordinary model, DDR4 only', 'gemma-4-e2b', noGpu, 'chat', [17.16, 27.45], null],
+  ['mixture of experts, DDR5 only', 'gpt-oss-20b', { ...noGpu, ramGiB: 32, ramType: 'ddr5' }, 'chat', [10.39, 24.93], null],
+  ['mixture of experts, AMD card', 'gpt-oss-20b', card('rx-9070-xt', 'amd', 32, 'ddr5'), 'chat', [122.88, 184.32], [0.05, 0.21]],
+  ['ordinary model, M5 chip', 'ministral-3-3b', m5Max, 'documents', null, [2.71, 18.96]],
+];
+for (const [name, id, computer, task, speed, wait] of speedCases) {
+  test(`speed and wait: ${name}`, () => {
+    const result = assessModel(model(id), computer, task, catalogue.reference);
+    const round = (value) => Math.round(value * 100) / 100;
+    if (speed) assert.deepEqual([result.speed.slow, result.speed.fast].map(round), speed);
+    assert.deepEqual(result.wait && [result.wait.shortest, result.wait.longest].map(round), wait);
+  });
+}
+
+// A pretend graphics card that gives an ordinary model an exact slow speed and longest wait.
+// The fast speed is then slow ÷ 0.7, and the shortest wait is longest ÷ 4.
+function usableWith(task, prompt, slowSpeed, longestWait) {
+  const subject = model('gemma-4-12b');
+  const { reference } = catalogue;
+  const generate = (slowSpeed / 0.7) * (subject.readBytesPerToken.value / reference.fileBytes.value);
+  const read = (prompt / longestWait / 0.25) * (subject.activeParameters.value / reference.parameters.value);
+  const pretend = { id: 'pretend', generateTps: { value: generate }, promptTps: { value: read } };
+  const computer = { type: 'nvidia', device: pretend, gpuGiB: 100, ramGiB: 32, ramType: 'ddr5' };
+  return assessModel(subject, computer, task, reference).usable;
+}
+const usableLimits = [
+  // task, prompt tokens, minimum speed, comfortable speed, longest wait
+  ['chat', 500, 5.3, 10.6, 10],
+  ['coding', 4000, 10.6, 21.2, 30],
+  ['documents', 24000, 5.3, 10.6, 120],
+];
+for (const [task, prompt, minimum, comfortable, limit] of usableLimits) {
+  test(`usable limits for ${task}`, () => {
+    const usable = (speed, wait) => usableWith(task, prompt, speed, wait);
+    assert.equal(usable(comfortable * 1.01, limit * 0.99), 'comfortable');
+    assert.equal(usable(comfortable * 0.99, limit * 0.99), 'acceptable');
+    assert.equal(usable(minimum * 1.01, limit * 0.99), 'acceptable');
+    assert.equal(usable(minimum * 0.99, limit * 0.99), 'borderline');
+    assert.equal(usable(minimum * 0.7 * 1.01, limit * 0.99), 'borderline');
+    assert.equal(usable(minimum * 0.7 * 0.99, limit * 0.99), 'no');
+    assert.equal(usable(comfortable * 1.01, limit * 1.01), 'borderline');
+    assert.equal(usable(comfortable * 1.01, limit * 4 * 0.99), 'borderline');
+    assert.equal(usable(comfortable * 1.01, limit * 4 * 1.01), 'no');
+  });
+}
+
+test('usable limits for images ignore the wait', () => {
+  assert.equal(usableWith('images', 1, 10.6 * 1.01, 9999), 'comfortable');
+  assert.equal(usableWith('images', 1, 10.6 * 0.99, 9999), 'acceptable');
+  assert.equal(usableWith('images', 1, 5.3 * 1.01, 9999), 'acceptable');
+  assert.equal(usableWith('images', 1, 5.3 * 0.99, 9999), 'borderline');
+  assert.equal(usableWith('images', 1, 5.3 * 0.7 * 0.99, 9999), 'no');
+});
+
+test('a split model stays borderline for images, however fast', () => {
+  const fast = { id: 'pretend', generateTps: { value: 1000 }, promptTps: { value: 1000 } };
+  const computer = { ...rtx3060, device: fast, gpuGiB: 7.5, ramType: 'ddr5' };
+  const result = assessModel(model('gemma-4-12b'), computer, 'images', catalogue.reference);
+  assert.equal(result.run.where, 'split');
+  assert.ok(result.speed.slow > 10.6);
+  assert.equal(result.usable, 'borderline');
+});
+
+test('each task uses its own conversation length', () => {
+  const lengths = { chat: 8192, coding: 16384, documents: 32768, images: 8192 };
+  const subject = model('qwen3.5-9b');
+  for (const [task, length] of Object.entries(lengths)) {
+    const { need } = assessModel(subject, rtx4090, task, catalogue.reference);
+    assert.equal(need, memoryNeeded(subject, length, task));
+  }
+});
+
+test('a sliding cache is never longer than the conversation', () => {
+  const { cache } = model('gemma-4-12b');
+  const change = memoryNeeded(model('gemma-4-12b'), 1024, 'chat') - memoryNeeded(model('gemma-4-12b'), 512, 'chat');
+  assert.equal(change, 512 * (cache.fullBytesPerToken.value + cache.slidingBytesPerToken.value));
+});
+
+test('nothing usable: models load, but all are too slow', () => {
+  const slow = { id: 'pretend', generateTps: { value: 0.1 }, promptTps: { value: 1 } };
+  const { outcome, largest } = recommend(catalogue, { ...rtx4090, device: slow, ramGiB: 4 }, 'chat');
+  assert.equal(outcome, 'none usable');
+  assert.ok(largest);
+});
+
+test('a model cannot run past its longest context', () => {
+  const short = { ...model('gemma-4-e2b'), maxContext: { value: 16384 } };
+  assert.equal(assessModel(short, rtx3060, 'coding', catalogue.reference).run.fit, 'yes');
+  assert.equal(assessModel(short, rtx3060, 'documents', catalogue.reference).run.fit, 'no');
+});
+
+test('a model without an image file does not suit images', () => {
+  const textOnly = { ...model('gemma-4-e2b'), visionBytes: { value: null } };
+  assert.equal(assessModel(textOnly, rtx3060, 'images', catalogue.reference).suitable, 'none');
+});
+
+test('ranking: evidence, then memory fit, then size or speed', () => {
+  const base = model('gemma-4-e2b');
+  const variant = (id, changes) => ({ ...base, id, ...changes });
+  const first = (computer, ...models) =>
+    recommend({ ...catalogue, models }, computer, 'chat').ranked[0].model.id;
+  const evidence = (value) => ({ tasks: { chat: { level: { value } } } });
+  const size = (value) => ({ parameters: { value } });
+
+  const partialButLarge = variant('partial', { ...evidence('partial'), ...size(9e9) });
+  assert.equal(first(rtx3060, partialButLarge, variant('strong', evidence('strong'))), 'strong');
+
+  const tightButLarge = variant('tight', { fileBytes: { value: 10 * GIB }, ...size(9e9) });
+  assert.equal(first(rtx3060, tightButLarge, variant('roomy', {})), 'roomy');
+
+  const large = variant('large', { ...size(9e9), readBytesPerToken: { value: base.readBytesPerToken.value * 1.1 } });
+  assert.equal(first(rtx3060, variant('small', {}), large), 'large');
+  assert.equal(first(noGpu, large, variant('small', {})), 'small');
+  assert.equal(first(noGpu, variant('small', {}), variant('large', size(9e9))), 'large');
+});
+
+test('every reason for not choosing a larger model', () => {
+  const pick = { usable: 'comfortable', suitable: 'strong', run: { fit: 'yes' } };
+  const reason = (changes) => whyNotLarger({ ...pick, ...changes }, pick);
+  assert.equal(reason({ run: { fit: 'no' }, usable: 'not reached' }), 'cannot run');
+  assert.equal(reason({ usable: 'unknown' }), 'speed unknown');
+  assert.equal(reason({ usable: 'no', suitable: 'none' }), 'not usable');
+  assert.equal(reason({ usable: 'borderline', suitable: 'none' }), 'not suitable');
+  assert.equal(reason({ usable: 'borderline', suitable: 'partial' }), 'less usable');
+  assert.equal(reason({ suitable: 'partial', run: { fit: 'tight' } }), 'weaker evidence');
+  assert.equal(reason({ run: { fit: 'tight' } }), 'tight memory');
+  assert.equal(reason({}), 'slower');
 });

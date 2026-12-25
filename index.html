@@ -44,7 +44,10 @@
 
         <div id="device-field" class="field" hidden>
           <label for="device" id="device-label">Graphics card</label>
-          <select id="device"></select>
+          <select id="device" aria-describedby="device-error device-note laptop-note"></select>
+          <p id="device-error" class="error"></p>
+          <p id="device-note" class="hint"></p>
+          <p id="laptop-note" class="hint">These are desktop cards, which are faster than laptop cards with the same name. For a laptop, choose "Not listed" and enter its memory. The RTX 4060 is the exception.</p>
         </div>
 
         <div id="gpu-field" class="field" hidden>
@@ -113,7 +116,7 @@
         <p><strong>Memory available</strong> = 70% of memory on a Mac. On other computers, graphics card memory less 1 GiB, plus RAM less 4 GiB for the system.</p>
         <p><strong>Writing speed</strong> starts from a published result for your device on one reference model, Llama 2 7B. We scale it by how much data each model reads for every token. A token is about three-quarters of a word.</p>
         <p><strong>Wait</strong> is the time to read a typical prompt: 500 tokens for chat, 4,000 for code and 24,000 for long documents. It is unknown for images, and when part of the model runs from RAM.</p>
-        <p>We compared the method with 12 published results for the gpt-oss models and set the ranges from those. Ranges for other kinds of model, AMD cards and RAM are assumptions.</p>
+        <p>We set the ranges from 12 published results for the gpt-oss models. Community tests of four other models on an M5 Max set the slowest prompt speed for M5 chips. Ranges for other kinds of model, AMD cards and RAM are assumptions.</p>
       </details>
       <h3>What the labels mean</h3>
       <dl id="status-meanings" class="meanings"></dl>
@@ -128,6 +131,10 @@
         <li>The list has 16 models in one compressed size each. A better choice for you may not be in it.</li>
         <li>Memory is worked out for one conversation in llama.cpp. Other apps, and Ollama's own copies of these files, can differ.</li>
         <li>Keeping 4 GiB of RAM for the system is a guess. Close other large programs before you try a model marked tight.</li>
+        <li>Speed from RAM assumes two memory sticks, at DDR4-3200 or DDR5-5600. One stick gives about half that speed.</li>
+        <li>Models split between a graphics card and RAM are judged cautiously. Mixture-of-experts models may run better than shown.</li>
+        <li>Larger batch settings in llama.cpp need more working space than the 0.5 GiB we allow.</li>
+        <li>Graphics card speeds are for desktop cards. Only the RTX 4060 uses laptop figures.</li>
         <li>Support in LM Studio is unknown for every model here.</li>
         <li>Computers with several graphics cards are not covered. For an Intel Mac, choose "No separate graphics card".</li>
       </ul>

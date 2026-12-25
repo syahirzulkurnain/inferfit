@@ -109,6 +109,8 @@ legend { padding: 0; margin-bottom: 0.75rem; font-size: 1.3rem; font-weight: 700
 }
 .field [aria-invalid="true"] { border: 2px solid var(--bad); }
 .error { color: var(--bad); font-weight: 600; }
+.hint { margin-top: 0.35rem; color: var(--soft-ink); font-size: 0.9375rem; }
+.hint:empty { display: none; }
 .help { margin-top: 1rem; }
 .help p { margin-top: 0.5rem; }
 .private { color: var(--soft-ink); }
@@ -134,7 +136,7 @@ legend { padding: 0; margin-bottom: 0.75rem; font-size: 1.3rem; font-weight: 700
 .pick { border: 2px solid var(--ink); display: grid; gap: 1.5rem; }
 .pick > * { min-width: 0; }
 .pick-title { margin-bottom: -1.25rem; font-weight: 600; }
-.pick h3 { font-size: clamp(2rem, 6vw, 3.25rem); letter-spacing: -0.035em; }
+.pick h3 { margin-bottom: -1rem; font-size: clamp(2rem, 6vw, 3.25rem); letter-spacing: -0.035em; }
 
 .verdicts { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1.25rem; padding: 0; list-style: none; }
 .verdicts h4 { margin-bottom: 0.25rem; }
@@ -156,6 +158,8 @@ legend { padding: 0; margin-bottom: 0.75rem; font-size: 1.3rem; font-weight: 700
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; }
 .facts dt { color: var(--soft-ink); }
 .facts dd { margin: 0; font-weight: 650; }
+.try { display: grid; gap: 0.75rem; }
+.try ol { display: grid; gap: 0.5rem; padding-left: 1.25rem; }
 .aside { padding: 0.75rem 1rem; background: var(--mixed-back); }
 
 .larger { background: #fff6d2; border-color: #c79a00; }

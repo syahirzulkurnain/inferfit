@@ -33,7 +33,15 @@ With [Bun](https://bun.sh):
 bun test tests/
 ```
 
-The tests cover memory, fit limits, speed, ranking, input checks and the reasons shown for larger models. Case numbers match [docs/plan.md](docs/plan.md).
+Node 22 can run the same tests with `node --test`. The tests cover memory, fit limits, speed and wait, usable limits, ranking, input checks and the reasons shown for larger models. Case numbers match [docs/plan.md](docs/plan.md).
+
+To check the page itself, with Node 22 and Google Chrome:
+
+```
+node tests/browser.js
+```
+
+This completes the form by keyboard at desktop and phone width. It fails on browser errors, requests to other sites and sideways scroll. Screenshots go to `screenshots/`. A GitHub Actions workflow runs both checks on pull requests.
 
 ## How it works
 
@@ -50,11 +58,14 @@ Formulas, assumptions and worked examples are in [docs/plan.md](docs/plan.md).
 | `js/assess.js` | Calculation and ranking |
 | `js/app.js` | Form and results |
 | `data/catalogue.json` | Models, devices, figures and sources |
+| `tests/` | Calculation tests and the Chrome check |
 
 ## Limitations
 
 - The models have not been run on real hardware for this project. Speeds are estimates and fall as a conversation grows.
-- The speed method was compared with published results for the gpt-oss models only. Ranges for other models, AMD cards and RAM are assumptions.
+- The speed ranges were set from published results for the gpt-oss models, plus four other models on one M5 Max. Ranges for other models, AMD cards and RAM are assumptions.
+- Graphics card speeds are for desktop cards. Laptop cards are slower.
+- Ollama may use a shorter conversation than a result assumes. The page shows the setting to change.
 - Suitability is our reading of publishers' own statements. Quality is not scored.
 - The catalogue is small and was checked on 2026-12-24. It does not update itself.
 - Several graphics cards in one computer are not covered.
@@ -66,7 +77,7 @@ Every figure in the catalogue is marked verified, estimated or unknown. Verified
 
 - Model files, sizes and cards: [Hugging Face](https://huggingface.co)
 - Device speeds: llama.cpp community results for [NVIDIA](https://github.com/ggml-org/llama.cpp/discussions/15013), [AMD and laptop](https://github.com/ggml-org/llama.cpp/discussions/10879) and [Apple](https://github.com/ggml-org/llama.cpp/discussions/4167)
-- Speed check: [llama.cpp results for gpt-oss](https://github.com/ggml-org/llama.cpp/discussions/15396)
+- Speed checks: [llama.cpp results for gpt-oss](https://github.com/ggml-org/llama.cpp/discussions/15396), and M5 Max results for [Gemma 4](https://gist.github.com/selfup/8954c1850d9103dce94e8d191f57a119) and [Ministral 3](https://gist.github.com/selfup/2702d6bbda4472ce165a1050d4d674d3)
 - Model names for Ollama: [Ollama library](https://ollama.com/library)
 
 Models belong to their publishers and have their own licences. InferFit is not affiliated with them.
