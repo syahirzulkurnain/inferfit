@@ -240,7 +240,7 @@ function tape(result, computer, task) {
   }
   const ruler = el('div', { class: 'tape-ruler', 'aria-hidden': 'true' });
   for (let mark = 0; mark * GIB <= total; mark += step) {
-    const hasRoomForNumber = mark * GIB <= total * 0.9;
+    const hasRoomForNumber = mark * GIB <= total * (mark < 100 ? 0.91 : 0.88);
     const tick = el('span', {}, hasRoomForNumber ? String(mark) : '');
     tick.style.left = percent(mark * GIB);
     ruler.append(tick);
@@ -260,17 +260,20 @@ function tape(result, computer, task) {
       el('li', {}, el('span', { class: `swatch ${kind}`, 'aria-hidden': 'true' }), `${label} ${gib(bytes)}`))));
 }
 
+// The status is left out when the value itself is "Unknown".
+function valueWithStatus(text, status) {
+  return [text, ' ', text === 'Unknown' ? null : statusTag(status)];
+}
+
 function figureTable(caption, rows, sources) {
-  return el('div', { class: 'scroll', tabindex: '0', role: 'region', 'aria-label': caption },
-    el('table', {},
-      el('caption', {}, caption),
-      el('thead', {}, el('tr', {}, ['Figure', 'Value', 'Status', 'Source'].map((name) => el('th', { scope: 'col' }, name)))),
-      el('tbody', {}, rows.map(([name, figure, text]) =>
-        el('tr', {},
-          el('th', { scope: 'row' }, name),
-          el('td', {}, text, figure.note ? el('small', {}, figure.note) : null),
-          el('td', {}, statusTag(figure.status)),
-          el('td', {}, sourceLink(figure, sources)))))));
+  return el('table', {},
+    el('caption', {}, caption),
+    el('thead', {}, el('tr', {}, ['Figure', 'Value, status and source'].map((name) => el('th', { scope: 'col' }, name)))),
+    el('tbody', {}, rows.map(([name, figure, text]) =>
+      el('tr', {},
+        el('th', { scope: 'row' }, name),
+        el('td', {}, valueWithStatus(text, figure.status), ' ', sourceLink(figure, sources),
+          figure.note ? el('small', {}, figure.note) : null)))));
 }
 
 function modelFigures(model, task) {
@@ -350,7 +353,7 @@ function ollamaSteps(model, task) {
 function pickCard(result, computer, task, title) {
   const { model } = result;
   const fact = (name, figure, value) =>
-    el('div', {}, el('dt', {}, name), el('dd', {}, value, ' ', value === 'Unknown' ? null : statusTag(figure.status)));
+    el('div', {}, el('dt', {}, name), el('dd', {}, valueWithStatus(value, figure.status)));
   const estimated = { status: 'estimated' };
   return el('article', { class: 'panel pick' },
     el('p', { class: 'pick-title' }, `${title} for ${TASK_NAMES[task]}`),

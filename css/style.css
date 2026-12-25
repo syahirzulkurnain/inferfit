@@ -152,7 +152,7 @@ legend { padding: 0; margin-bottom: 0.75rem; font-size: 1.3rem; font-weight: 700
 .working { background: #8a9bb0; }
 .gpu-edge { position: absolute; top: -0.35rem; bottom: -0.35rem; width: 4px; background: #000; outline: 2px solid #fff; }
 .tape-ruler { position: relative; height: 1.75rem; overflow: hidden; background: var(--tape); }
-.tape-ruler span { position: absolute; padding: 0.35rem 0 0 0.3rem; border-left: 2px solid var(--ink); font-size: 0.8125rem; font-weight: 650; line-height: 1; font-variant-numeric: tabular-nums; }
+.tape-ruler span { position: absolute; min-height: 1.15rem; padding: 0.35rem 0 0 0.3rem; border-left: 2px solid var(--ink); font-size: 0.8125rem; font-weight: 650; line-height: 1; font-variant-numeric: tabular-nums; }
 .legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-top: 0.6rem; padding: 0; list-style: none; font-size: 0.9375rem; }
 .swatch { display: inline-block; width: 0.8rem; height: 0.8rem; margin-right: 0.4rem; }
 
@@ -183,10 +183,11 @@ legend { padding: 0; margin-bottom: 0.75rem; font-size: 1.3rem; font-weight: 700
 .model-body { display: grid; gap: 1.25rem; padding: 1rem; border-top: 1px solid var(--line); }
 .model-body > * { min-width: 0; }
 
-.scroll { overflow-x: auto; }
-table { width: 100%; min-width: 36rem; border-collapse: collapse; font-size: 0.9375rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
 caption { padding-block: 0.5rem; font-weight: 650; text-align: left; }
 th, td { padding: 0.5rem 0.75rem 0.5rem 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; font-variant-numeric: tabular-nums; }
+th:first-child { width: 40%; }
+td .status { margin-inline: 0.4rem; }
 
 /* Method, limits and sources */
 .notes { display: grid; gap: 3rem; padding-block: 3rem 4rem; border-top: 1px solid var(--line); }
