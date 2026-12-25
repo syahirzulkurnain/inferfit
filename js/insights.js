@@ -8,6 +8,8 @@ const WORDS_PER_TOKEN = 0.75;
 
 const RAM_STEPS = [8, 16, 32, 64, 128];
 const CARD_STEP = 4;
+const FASTER = 1.25;
+const SLOWER = 0.8;
 
 // One level for each model. The first match wins.
 export function levelOf({ run, usable, suitable }) {
@@ -64,9 +66,14 @@ export function compareTasks(catalogue, computer) {
   });
 }
 
+// With a listed card, or no card, the RAM type is the only thing that can be missing.
+export function needsRamType({ type, device, ramType }) {
+  return !ramType && (type === 'none' || (type !== 'apple' && Boolean(device)));
+}
+
 // When only the RAM type is missing, both answers can still be worked out.
 export function compareRamTypes(catalogue, computer, task) {
-  if (computer.type !== 'none' || computer.ramType) return null;
+  if (!needsRamType(computer)) return null;
   const [ddr4, ddr5] = ['ddr4', 'ddr5'].map((ramType) =>
     recommend(catalogue, { ...computer, ramType }, task).ranked[0]?.model ?? null);
   return ddr4 && ddr5 ? { ddr4, ddr5, isSame: ddr4 === ddr5 } : null;
@@ -91,18 +98,28 @@ function nextCard(catalogue, computer) {
   return { part: 'card', computer: { ...computer, type: kind, device, gpuGiB: device.memoryGiB.value } };
 }
 
+// How the current first choice would run on the changed computer, judged by the slow end of its speed.
+function compareSpeed(before, after) {
+  const [current] = before.ranked;
+  const changed = current && after.results.find(({ model }) => model === current.model);
+  if (!changed?.speed) return null;
+  const ratio = changed.speed.slow / current.speed.slow;
+  if (ratio > SLOWER && ratio < FASTER) return null;
+  return { model: current.model, isFaster: ratio > 1, ratio, from: current.speed, to: changed.speed };
+}
+
 export function compareOutcomes(before, after) {
   const from = countLevels(before.results);
   const to = countLevels(after.results);
-  const pick = after.ranked[0]?.model ?? null;
-  const isNewPick = pick !== null && pick !== before.ranked[0]?.model;
+  const pick = after.ranked[0] ?? null;
+  const isNewPick = pick !== null && pick.model !== before.ranked[0]?.model;
   let effect = 'same';
-  if (after.outcome === 'speed unknown') effect = 'unknown';
-  else if (to.well > from.well) effect = 'more';
+  if (to.well > from.well) effect = 'more';
   else if (to.well < from.well) effect = 'fewer';
+  else if (to.unknown > from.unknown) effect = 'unknown';
   else if (to.try > from.try) effect = 'more to try';
   else if (isNewPick) effect = 'other pick';
-  return { effect, from, to, pick, isNewPick };
+  return { effect, from, to, pick, isNewPick, speedChange: compareSpeed(before, after) };
 }
 
 // Without a speed figure there is nothing to compare, so no upgrade is suggested.

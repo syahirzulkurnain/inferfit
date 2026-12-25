@@ -22,28 +22,44 @@ const CASES = [
     expected: ['Example only.', 'not your computer', 'Best match for everyday chat', 'Choose your own computer'],
     absent: ['ollama run'],
     announced: 'Example.',
+    isExample: true,
   },
   {
     name: 'recommended',
     steps: [['type', 'nvidia'], ['device', 'rtx-3060'], ['ram-size', '32'], ['ram-type', 'ddr4']],
     expected: ['10 of 16 models should work well on your computer', 'Best match for everyday chat', 'Ministral 3 14B',
-      'ollama run ministral-3:14b', '/set parameter num_ctx 8192', 'NVIDIA RTX 5060 Ti with 16 GB'],
+      'ollama run ministral-3:14b', '/set parameter num_ctx 8192', 'NVIDIA RTX 5060 Ti with 16 GB', 'More models', 'All 16 models, compared'],
     absent: ['Example'],
     announced: 'Ministral 3 14B',
   },
   {
     name: 'worth-trying',
     steps: [['type', 'none'], ['ram-size', '16'], ['ram-type', 'ddr4']],
-    expected: ['Worth trying first for everyday chat', 'Gemma 4 E2B', 'we do not know how long you would wait', '--think=false'],
+    expected: ['Worth trying first for everyday chat', 'Gemma 4 E2B', 'we do not know how long it would take to start', '--think=false'],
     absent: ['Best match for everyday chat'],
     announced: 'Gemma 4 E2B',
   },
   {
     name: 'documents',
     steps: [['type', 'apple'], ['device', 'm1'], ['ram-size', '16'], ['task', 'documents']],
-    expected: ['Worth trying first for long documents', 'the first word could take up to', '/set parameter num_ctx 32768'],
+    expected: ['Worth trying first for long documents', 'it could take up to', 'any hidden reasoning before the answer', '/set parameter num_ctx 32768'],
     absent: ['Example'],
     announced: 'Worth trying first',
+  },
+  {
+    name: 'mac-images',
+    steps: [['type', 'apple'], ['device', 'm4'], ['ram-size', '16'], ['task', 'images']],
+    expected: ['Ministral 3 14B is the largest model that would load, but it would be less comfortable to use. It would write at 8.2 to 12 tokens a second.'],
+    absent: ['Example', 'It is borderline because .'],
+    announced: 'Best match',
+  },
+  {
+    name: 'slower-card',
+    steps: [['type', 'nvidia'], ['device', 'rtx-5070'], ['ram-size', '32']],
+    expected: ['More models, slower', 'It would write more slowly: 31 to 44 tokens a second instead of 43 to 62.',
+      'Cannot say', 'The speed depends on your RAM type.'],
+    absent: ['Example', 'Would help', 'Would not help'],
+    announced: 'Best match',
   },
   {
     name: 'not-listed',
@@ -195,7 +211,7 @@ async function useControls(steps) {
 
 // Checks
 
-async function checkResult({ expected, absent, announced, isInvalid }) {
+async function checkResult({ expected, absent, announced, isInvalid, isExample = false }) {
   if (isInvalid) {
     await waitFor("document.querySelector('#ram-error').textContent.startsWith('Enter your computer memory')");
     assert.equal(await evaluate("document.querySelector('#ram').getAttribute('aria-invalid')"), 'true');
@@ -203,12 +219,22 @@ async function checkResult({ expected, absent, announced, isInvalid }) {
     return;
   }
   await waitFor(`document.querySelector('#announce').textContent.includes('${announced}')`);
-  const text = await evaluate("document.querySelector('#results').innerText");
+  const text = await evaluate("document.querySelector('#fit').innerText");
   for (const phrase of expected) assert.ok(text.includes(phrase), `The result does not say "${phrase}"`);
   for (const phrase of absent) assert.ok(!text.includes(phrase), `The result should not say "${phrase}"`);
+  if (isExample) await checkExampleComesFirst();
   assert.equal(await evaluate("document.querySelectorAll('.all details').length"), 16);
   assert.ok(await evaluate("[...document.querySelectorAll('.part, .need, .pace-range')].every((bar) => bar.offsetWidth > 0)"),
     'A bar is not drawn');
+}
+
+// A new visitor must read that this is an example before any result, on every screen size.
+async function checkExampleComesFirst() {
+  assert.ok(await evaluate(`(() => {
+    const noteEnd = document.querySelector('#example').getBoundingClientRect().bottom;
+    return [...document.querySelectorAll('.badge, #results > *')].every((result) => result.getBoundingClientRect().top >= noteEnd);
+  })()`), 'A result comes before the example note');
+  assert.equal(await evaluate("document.querySelector('#peek').textContent"), 'See an example result');
 }
 
 // Opens the first model and plays the pace sample, by keyboard.
@@ -296,7 +322,7 @@ async function saveScreenshot(name, width) {
 async function checkCase(example, size, width) {
   await send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: size === 'phone' });
   await send('Page.navigate', { url: `${site}/?${example.name}-${size}` });
-  await waitFor(`location.search === '?${example.name}-${size}' && document.querySelector('.example') !== null`);
+  await waitFor(`location.search === '?${example.name}-${size}' && document.querySelector('.example:not([hidden])') !== null`);
   await useControls(example.steps);
   await checkResult(example);
   await checkContrast();

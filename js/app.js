@@ -5,7 +5,7 @@ import {
 } from './insights.js';
 import {
   LEVELS, OUTCOMES, PUBLISHERS, SUITABLE_WORDS, TASK_NAMES, computerText, gib, headline, insights, paceText, sentence,
-  speedText, upgradeText, verdictsFor, waitText,
+  speedText, unknownSpeedText, upgradeText, verdictsFor, waitText,
 } from './words.js';
 
 // Shown until the visitor chooses a computer, and always labelled as an example.
@@ -148,8 +148,8 @@ function sourceLink(figure, sources) {
   return url ? el('a', { href: url }, SOURCE_NAMES[figure.source]) : '(no source)';
 }
 
-function verdictList(result, task) {
-  return el('ul', { class: 'verdicts' }, verdictsFor(result, task).map(([question, words, reason]) =>
+function verdictList(result, task, computer) {
+  return el('ul', { class: 'verdicts' }, verdictsFor(result, task, computer).map(([question, words, reason]) =>
     el('li', {}, el('h4', {}, question), badge(words), el('p', {}, reason))));
 }
 
@@ -289,9 +289,9 @@ function deviceFigures(device) {
   ].filter(([, figure]) => figure.value !== null), catalogue.sources);
 }
 
-function modelDetails(result, task) {
+function modelDetails(result, task, computer) {
   return el('div', { class: 'model-body' },
-    verdictList(result, task),
+    verdictList(result, task, computer),
     el('p', {}, `Memory for this task: ${partsFor(result, task)
       .map(([, label, bytes]) => `${label.toLowerCase()} ${gib(bytes)}`).join(' + ')} = ${gib(result.need)}.`),
     modelFigures(result.model, task));
@@ -306,8 +306,10 @@ function detailsLink({ model }) {
 
 // Results, in the order they appear
 
-function exampleNote(computer) {
-  return el('p', { class: 'example' },
+// Sits above the tasks, because they show results too.
+function showExampleNote(computer) {
+  byId('example').hidden = false;
+  byId('example').replaceChildren(
     el('strong', {}, 'Example only.'),
     ` These results are for ${computerText(computer)}, not your computer. Choose yours to replace them.`);
 }
@@ -335,30 +337,30 @@ function bestCard(result, computer, task, title) {
       el('p', { class: 'publisher' }, `By ${PUBLISHERS[model.publisher]}`, badge(LEVELS[levelOf(result)]))),
     el('div', { class: 'pictures' }, memoryPicture(result, computer, task), pacePicture(result)),
     el('dl', { class: 'facts' },
-      fact('Writing speed', speedText(result.speed), 'estimated'),
-      fact('Wait for the first word', waitText(result.wait), 'estimated'),
+      fact('Writing speed', speedText(result.speed, task), 'estimated'),
+      fact('Wait before it starts', waitText(result.wait, task), 'estimated'),
       fact('Download', downloadSize(result, task), model.fileBytes.status),
       fact('Licence', model.licence.value, model.licence.status)),
     el('p', {}, detailsLink(result)));
 }
 
-function smallCard(result, task) {
+function smallCard(result, task, computer) {
   const { model, speed, need, run } = result;
   return el('li', { class: 'sheet' },
     el('h3', {}, model.name),
     el('p', {}, `By ${PUBLISHERS[model.publisher]}`),
     badge(LEVELS[levelOf(result)]),
-    el('p', {}, speed ? `${paceText(speed)}.` : 'We have no speed figure for this hardware.'),
+    el('p', {}, speed ? `${paceText(speed)}.` : unknownSpeedText(computer)),
     el('div', { class: 'mini-bar', 'aria-hidden': 'true' }, place(el('span'), 0, need / run.budget)),
     el('p', { class: 'hint' }, `Uses ${gib(need)} of ${gib(run.budget)}. Download ${downloadSize(result, task)}.`),
     el('p', {}, detailsLink(result)));
 }
 
-function cardRow(title, text, chosenResults, task) {
+function cardRow(title, text, chosenResults, task, computer) {
   return el('section', { class: 'cards' },
     el('h2', {}, title),
     text ? el('p', {}, text) : null,
-    el('ul', {}, chosenResults.map((result) => smallCard(result, task))));
+    el('ul', {}, chosenResults.map((result) => smallCard(result, task, computer))));
 }
 
 function insightPanel(items) {
@@ -463,14 +465,14 @@ function allModels(all, computer, task) {
         el('span', { class: 'track', 'aria-hidden': 'true' }, ram ? room('ram', total) : null, gpu ? room('card', gpu) : null, bar),
         el('span', { class: 'model-need' }, gib(result.need)),
         badge(LEVELS[levelOf(result)])),
-      modelDetails(result, task));
+      modelDetails(result, task, computer));
   };
   const key = [
     gpu ? ['card', computer.type === 'apple' ? `Memory for models, ${gib(gpu)}` : `Graphics card, ${gib(gpu)}`] : null,
     ram ? ['ram', `${gpu ? 'Plus slower RAM' : 'RAM for models'}, ${gib(total)}${gpu ? ' in all' : ''}`] : null,
   ].filter(Boolean);
   return el('section', { class: 'sheet all' },
-    el('h2', {}, `All ${all.length} models, measured`),
+    el('h2', {}, `All ${all.length} models, compared`),
     el('p', {}, 'Each bar is the memory a model needs for this task. The shaded part is what this computer can give it. Open a model for its calculation, figures and sources.'),
     el('ul', { class: 'legend' }, key.map(([kind, text]) =>
       el('li', {}, el('span', { class: `swatch room-${kind}`, 'aria-hidden': 'true' }), text))),
@@ -496,12 +498,14 @@ function showResults(computer, task, isExample) {
   const title = headline(assessment, isExample ? 'this example computer' : 'your computer');
   const pickTitle = outcome === 'recommended' ? 'Best match' : 'Worth trying first';
 
-  const panels = [isExample ? exampleNote(computer) : null, overview(all, title, computer, task)];
+  const panels = [overview(all, title, computer, task)];
   if (pick) {
     panels.push(bestCard(pick, computer, task, pickTitle));
-    if (others.length) panels.push(cardRow('Also worth a look', null, others.slice(0, 2), task));
+    if (others.length) panels.push(cardRow('Also worth a look', null, others.slice(0, 2), task, computer));
+  } else if (smallest.length === 1) {
+    panels.push(cardRow('This one fits in memory', null, smallest, task, computer));
   } else if (smallest.length) {
-    panels.push(cardRow('These fit in memory', 'Smallest first, because smaller models are usually faster. This is not a ranking.', smallest.slice(0, 3), task));
+    panels.push(cardRow('These fit in memory', 'Smallest first, because smaller models are usually faster. This is not a ranking.', smallest.slice(0, 3), task, computer));
   }
   const options = upgrades(catalogue, computer, task);
   panels.push(insightPanel(insights(catalogue, computer, task, assessment)), upgradePanel(options, task));
@@ -513,9 +517,11 @@ function showResults(computer, task, isExample) {
   if (computer.device) panels.push(el('details', { class: 'sheet' },
     el('summary', {}, `Speed figures used for ${computer.device.name}`), deviceFigures(computer.device)));
 
+  if (isExample) showExampleNote(computer);
   showTasks(computer);
   results.replaceChildren(...panels.filter(Boolean));
-  byId('peek').textContent = pick ? `${isExample ? 'Example result' : pickTitle}: ${pick.model.name}` : OUTCOMES[outcome][0];
+  if (isExample) byId('peek').textContent = 'See an example result';
+  else byId('peek').textContent = pick ? `${pickTitle}: ${pick.model.name}` : OUTCOMES[outcome][0];
   announce(`${isExample ? 'Example. ' : ''}${title}${pick ? ` ${pickTitle}: ${pick.model.name}.` : ''}`);
 }
 
@@ -547,6 +553,7 @@ function update() {
     const device = catalogue.devices.find(({ id }) => id === EXAMPLE.device);
     return showResults({ ...EXAMPLE, device }, task, true);
   }
+  byId('example').hidden = true;
   const problems = findProblems(computer);
   showFieldErrors(problems);
   return problems.length ? showWaiting(problems) : showResults(computer, task, false);

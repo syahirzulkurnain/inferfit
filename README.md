@@ -6,7 +6,7 @@ For each of 16 models it answers four questions:
 
 1. **Can it load?** Do the model file and a short conversation fit in memory?
 2. **Can it run?** Does it still fit with a conversation long enough for the task?
-3. **Is it usable?** Does it write fast enough, without a long wait for the first word?
+3. **Is it usable?** Does it write fast enough, without a long wait before it starts?
 4. **Is it suitable?** Does the publisher say it is meant for this kind of task?
 
 It names a best match only if one should work well. It also explains why the largest model that loads was not chosen, works out whether an upgrade would help, and shows the source of each figure. Until you choose a computer, the page shows a labelled example.
@@ -33,7 +33,7 @@ With [Bun](https://bun.sh):
 bun test tests/
 ```
 
-Node 22 can run the same tests with `node --test`. The tests cover memory, fit limits, speed and wait, usable limits, ranking, input checks, the reasons shown for larger models, and the rules behind each insight and upgrade. Case numbers match [docs/plan.md](docs/plan.md).
+Node 22 can run the same tests with `node --test`. The tests cover memory, fit limits, speed and wait, usable limits, ranking, input checks, the reasons shown for larger models, the rules behind each insight and upgrade, and their exact wording. Case numbers match [docs/plan.md](docs/plan.md).
 
 To check the page itself, with Node 22 and Google Chrome:
 

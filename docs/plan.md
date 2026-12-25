@@ -94,7 +94,7 @@ wait         = prompt tokens ÷ (device promptTps × reference parameters ÷ act
 | `p`, Apple M5 | 0.2 | 1.4 |
 | `p`, NVIDIA, AMD | 0.25 | 1.0 |
 
-For split models, halve the slow end of the final speed. Show speeds as a range, and anything above 100 as "over 100". The wait is calculated only when the whole model is on the GPU. Otherwise it is unknown.
+For split models, halve the slow end of the final speed. Show speeds as a range, and anything above 100 as "over 100". A rounded figure keeps extra decimals if rounding would move it onto or across a limit, so that a result never contradicts its own verdict. The wait is calculated only when the whole model is on the GPU. Otherwise it is unknown. It is the time to read the prompt. It leaves out loading the model and any hidden reasoning before the answer, and the page says so.
 
 **How the factors were checked.** We compared the formula with 12 [published gpt-oss results](https://github.com/ggml-org/llama.cpp/discussions/15396). Measured writing speed was 0.66 to 0.89 of the formula. Prompt speed was 0.49 to 1.38 on Apple and 0.26 to 0.64 on NVIDIA. The M5 slow end comes from community tests of [Gemma 4](https://gist.github.com/selfup/8954c1850d9103dce94e8d191f57a119) and [Ministral 3](https://gist.github.com/selfup/2702d6bbda4472ce165a1050d4d674d3) on a 36 GB M5 Max, where prompt speed fell sharply as the prompt grew. The other factors are *assumptions*: ordinary models, AMD, RAM and split.
 
@@ -169,20 +169,21 @@ On the same M1, `documents` changes the answer. Gemma 4 E4B could take 111 to 34
 
 | Finding | Rule |
 |---|---|
-| Pace | Slow-end speed ÷ 5.3 tok/s reading pace. A 300-word answer is 400 tokens, timed at both ends of the range. The borderline causes follow, or the longest wait |
-| Memory | Budget − need for the first choice. "Tight squeeze" if the fit is tight |
-| Bigger models | The reason the largest loadable model lost, from the ranking rules above |
-| Other tasks | The assessment run for each of the other three tasks |
+| Pace | Slow-end speed ÷ 5.3 tok/s reading pace. A 300-word answer is 400 tokens, timed at both ends of the range. The borderline causes follow, or the longest wait. If a wait is given, the text says what it leaves out |
+| Memory | Budget − need for the first choice. "Tight squeeze" if the fit is tight, "a little to spare" if less than 1 GiB is left |
+| Bigger models | The reason the largest loadable model lost, from the ranking rules above. A model that is acceptable but not comfortable gets its speed and the comfortable speed, not a borderline cause |
+| Other tasks | The assessment run for each of the other three tasks. The title compares them with the current task: better, as good, unclear or no easier |
 | What stands in the way | If nothing is usable: how many models are too big, too slow or not for this task |
-| RAM type | If only the RAM type is missing: the assessment run with DDR4 and with DDR5 |
-| Fits on the card | If the card's speed is unknown: how many models fit entirely on it |
+| RAM type | If the speed is unknown only because the RAM type is missing: the assessment run with DDR4 and with DDR5 |
+| Fits on the card | If the card's speed is unknown: how many models fit entirely on it. Left out if none do |
 
-**Would an upgrade help?** The whole assessment is run again with one part changed, and the counts and first choice are compared.
+**Would an upgrade help?** The whole assessment is run again with one part changed, and the counts, the first choice and its speed are compared. The verdict names what was compared. It does not say whether to buy.
 
 - RAM: the next of 8, 16, 32, 64 and 128 GB. For a Mac this means choosing another Mac.
 - Graphics card: the smallest listed memory that adds at least 4 GB, then the slowest such card, so that the step is modest. An AMD owner gets an AMD card, everyone else an NVIDIA card.
 - No upgrade is shown if the speed is unknown, because there is nothing to compare.
-- First match wins: more or fewer models that should work well, more that are worth a try, a different first choice, no change.
+- First match wins: more or fewer models that should work well, "Cannot say" if more models would fit at unknown speed, more that are worth a try, a different first choice, no extra models.
+- Speed: the current first choice is assessed on both computers. If the slow end changes by a quarter or more upwards, or a fifth or more downwards, the text gives both speeds. If it is still the first choice, the verdict also says "faster" or "slower". These two limits are *assumptions*.
 
 **Next steps.** The lighter model offered is the best-ranked one that is both faster and smaller than the first choice. If the speed is unknown, the first test is the smallest model that fits, then the next size up. The page says that this is not a ranking.
 
@@ -192,7 +193,7 @@ On the same M1, `documents` changes the answer. Gemma 4 E4B could take 111 to 34
 
 One page with no steps to complete. Controls are on the left and results on the right, or below on narrow screens.
 
-- **On arrival** the page shows a full result for an Apple M4 with 16 GB, labelled "Example only" and "not your computer". No computer is selected, and no commands are given for the example. The only preselected answer is the task, everyday chat.
+- **On arrival** the page shows a full result for an Apple M4 with 16 GB, labelled "Example only" and "not your computer". The label comes before every result, including those on the task buttons. No computer is selected, and no commands are given for the example. The only preselected answer is the task, everyday chat.
 - **Your computer.** Choose the kind, then the card or chip, then memory, all with buttons. Memory can also be typed. A help section says where to find each value on Windows, macOS and Linux. Results wait until the card or chip and the memory are known. No automatic detection: browsers [round the memory figure](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/deviceMemory) and may hide the GPU. A wrong guess would be worse than a question.
 - **Task.** Four buttons: everyday chat, coding help, long documents, images. Each shows its own result for this computer.
 - **Results**, in this order:
@@ -300,5 +301,8 @@ Rules and page:
 | 28 | Card "Not listed", 12 GB, 16 GB RAM | "Speed unknown", models smallest first, no best match, no upgrades |
 | 29 | Text on the page | Contrast of at least 4.5 to 1 |
 | 30 | Reduced motion is set | Nothing moves, and the pace button is hidden |
+| 31 | M4, 16 GB, images | The largest model is explained by its speed, not as borderline |
+| 32 | RTX 5070, 32 GB RAM, chat, RAM type unknown | RTX 5060 Ti: "More models, slower", with both speeds. 64 GB of RAM: "Cannot say" |
+| 33 | The example, at every width | The label comes before the first result |
 
 The expected values come from a separate throwaway calculation of this method. The byte totals in cases 1 and 2 were also worked by hand above. If a build disagrees, check the formulas here first.
