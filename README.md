@@ -27,7 +27,7 @@ On a phone:
 
 <img src="docs/images/start-phone.png" alt="InferFit start page on a phone" width="320">
 
-The screenshots come from the v0.1.1-beta page, taken by the project's CI check. The layout is the same in v0.1.2-beta, but the version label in the header differs.
+The screenshots show the v0.1.1-beta design. The design refresh changes the look, not the behaviour, and new screenshots will replace these when the project's CI check next runs.
 
 ## Download
 
