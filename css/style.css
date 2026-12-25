@@ -120,7 +120,7 @@ legend { padding: 0; margin-bottom: 0.75rem; font-size: 1.3rem; font-weight: 700
 #fit { scroll-margin-top: 1rem; }
 #results { display: grid; gap: 1.25rem; margin-top: 1rem; }
 #results > * { min-width: 0; }
-.waiting ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.75rem; margin-top: 1.25rem; padding: 0; list-style: none; }
+.waiting ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 0.75rem; margin-top: 1.25rem; padding: 0; list-style: none; }
 .waiting li { border-top: 0.4rem solid var(--tape); padding-top: 0.5rem; font-weight: 600; }
 
 .badge { display: inline-block; padding: 0.1rem 0.5rem; border-radius: 0.25rem; font-weight: 650; white-space: nowrap; }
@@ -187,7 +187,8 @@ table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
 caption { padding-block: 0.5rem; font-weight: 650; text-align: left; }
 th, td { padding: 0.5rem 0.75rem 0.5rem 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; font-variant-numeric: tabular-nums; }
 th:first-child { width: 40%; }
-td .status { margin-inline: 0.4rem; }
+td .status { margin-right: 0.4rem; }
+td a { display: inline-block; }
 
 /* Method, limits and sources */
 .notes { display: grid; gap: 3rem; padding-block: 3rem 4rem; border-top: 1px solid var(--line); }

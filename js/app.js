@@ -198,7 +198,7 @@ function statusTag(status) {
 
 function sourceLink(figure, sources) {
   const url = sources[figure.source];
-  return url ? el('a', { href: url }, SOURCE_NAMES[figure.source]) : 'No source';
+  return url ? el('a', { href: url }, SOURCE_NAMES[figure.source]) : '(no source)';
 }
 
 function verdictsFor(result, task) {
