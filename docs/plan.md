@@ -1,4 +1,4 @@
-# InferFit plan, v0.1.2-beta
+# InferFit plan, v0.1.3-beta
 
 InferFit shows which local AI models suit a computer and a task, and recommends the most practical one. It does not recommend the biggest model the computer can load.
 
