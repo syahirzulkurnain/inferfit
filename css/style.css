@@ -308,6 +308,10 @@ tbody th { width: 40%; font-weight: 400; }
   .track { grid-column: 1 / -1; grid-row: 2; min-height: 1.4rem; }
 }
 
+@media (max-width: 30rem) {
+  .peek { position: static; }
+}
+
 @media (max-width: 26rem) {
   .verdicts { grid-template-columns: 1fr; }
 }
