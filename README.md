@@ -1,3 +1,5 @@
+<img src="favicon.svg" alt="InferFit logo" width="64" height="64">
+
 # InferFit
 
 Which AI models fit your computer? Choose your hardware with a few buttons, and InferFit shows which models should run well on it, what that means for you and what to try next. It does not simply pick the biggest model that loads.
@@ -11,7 +13,13 @@ For each of 16 models it answers four questions:
 
 It names a best match only if one should work well. It also explains why the largest model that loads was not chosen, works out whether an upgrade would help, and shows the source of each figure. Until you choose a computer, the page shows a labelled example.
 
-Status: v0.1.1-beta, a prerelease for testing.
+Status: v0.1.2-beta, a prerelease for testing. The application is the one accepted in v0.1.1-beta. This release adds the download package, licence and repository notes.
+
+Licence: MIT. See [LICENSE](LICENSE).
+
+## Download
+
+Download `inferfit-v0.1.2-beta.zip` from the [Releases page](https://github.com/syahirzulkurnain/inferfit/releases), unzip it, and follow **Run it** below in the unzipped folder. Nothing is installed, and no account or internet connection is needed to use the page once it is running.
 
 ## Run it
 
