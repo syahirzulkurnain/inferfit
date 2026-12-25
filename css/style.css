@@ -171,7 +171,8 @@ legend { padding: 0; margin-bottom: 0.6rem; font-weight: 650; }
 .vision { background: #8a4a86; }
 .conversation { background: var(--mid-blue); }
 .working { background: #82909c; }
-.card-edge { width: 3px; background: var(--ink); }
+/* White on both sides keeps the line clear of the dark parts it can cross. */
+.card-edge { width: 3px; background: var(--ink); box-shadow: 0 0 0 2px #fff; }
 
 .ruler { position: relative; height: 1.6rem; overflow: hidden; }
 .memory-bar + .ruler { margin-top: 2px; }
