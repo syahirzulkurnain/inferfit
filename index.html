@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="Find the local AI model your computer can use well for your task.">
-  <title>InferFit: find your AI fit</title>
+  <meta name="description" content="Choose your computer and see which AI models should run well on it.">
+  <title>InferFit: which AI models fit your computer?</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
-  <a class="skip" href="#fit">Skip to your fit</a>
+  <a class="skip" href="#fit">Skip to the results</a>
 
-  <header class="masthead">
-    <div class="wrap masthead-row">
-      <p class="wordmark">InferFit <span>beta</span></p>
+  <header class="mat">
+    <div class="wrap masthead">
+      <p class="wordmark">InferFit <span>v0.1.1-beta</span></p>
       <nav aria-label="Page">
         <a href="#method">Method</a>
         <a href="#limits">Limits</a>
@@ -24,52 +24,74 @@
       </nav>
     </div>
     <div class="wrap intro">
-      <h1>Find your AI fit.</h1>
-      <p>The biggest model your computer can load is not always the best one to use. InferFit finds one that runs at a comfortable speed and suits your task.</p>
+      <h1>Which AI models fit your computer?</h1>
+      <p>Some AI models can run on your own computer instead of a website. Tell us what you have, and see which ones should run well.</p>
     </div>
-    <div class="tape-edge" aria-hidden="true"></div>
   </header>
 
-  <main class="wrap layout">
-    <form id="form" class="panel" novalidate>
-      <fieldset>
-        <legend>1. Your computer</legend>
-        <div class="choices">
-          <label><input type="radio" name="type" value="apple"> <span>Apple Silicon Mac</span></label>
-          <label><input type="radio" name="type" value="nvidia"> <span>NVIDIA graphics card</span></label>
-          <label><input type="radio" name="type" value="amd"> <span>AMD graphics card</span></label>
-          <label><input type="radio" name="type" value="other"> <span>Another graphics card</span></label>
-          <label><input type="radio" name="type" value="none"> <span>No separate graphics card</span></label>
-        </div>
+  <main class="wrap">
+    <form id="form" class="workspace" novalidate>
+      <section class="sheet hardware" aria-labelledby="hardware-title">
+        <h2 id="hardware-title">Your computer</h2>
+        <fieldset>
+          <legend>What kind is it?</legend>
+          <div class="tiles">
+            <label class="tile"><input type="radio" name="type" value="apple"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M7 4h18v12H7zM3 20h26M13 20v-1.5h6V20"/></svg><span>Mac <small>M1 or newer</small></span></label>
+            <label class="tile"><input type="radio" name="type" value="nvidia"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M3 6h26v11H3zM7 17v3h9v-3M11 11.5m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M21 11.5m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0"/></svg><span>NVIDIA card <small>GeForce RTX</small></span></label>
+            <label class="tile"><input type="radio" name="type" value="amd"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M3 6h26v11H3zM7 17v3h9v-3M11 11.5m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M21 11.5m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0"/></svg><span>AMD card <small>Radeon RX</small></span></label>
+            <label class="tile"><input type="radio" name="type" value="other"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M3 6h26v11H3zM7 17v3h9v-3M13.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.6-.9 1.2M16 15v.2"/></svg><span>Other card <small>Any other make</small></span></label>
+            <label class="tile"><input type="radio" name="type" value="none"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M10 5h12v14H10zM13.5 9h5v6h-5zM12 2v3M16 2v3M20 2v3M12 19v3M16 19v3M20 19v3M7 8h3M7 12h3M7 16h3M22 8h3M22 12h3M22 16h3"/></svg><span>No separate card <small>Built-in graphics</small></span></label>
+          </div>
+        </fieldset>
 
-        <div id="device-field" class="field" hidden>
-          <label for="device" id="device-label">Graphics card</label>
-          <select id="device" aria-describedby="device-error device-note laptop-note"></select>
+        <fieldset id="device-field" aria-describedby="device-error device-note laptop-note" hidden>
+          <legend id="device-label">Which card?</legend>
+          <div id="devices"></div>
           <p id="device-error" class="error"></p>
           <p id="device-note" class="hint"></p>
-          <p id="laptop-note" class="hint">These are desktop cards, which are faster than laptop cards with the same name. For a laptop, choose "Not listed" and enter its memory. The RTX 4060 is the exception.</p>
-        </div>
+          <p id="laptop-note" class="hint">These are desktop cards, which are faster than laptop cards with the same name. For a laptop, choose “Not listed” and enter its memory. The RTX 4060 is the exception.</p>
+        </fieldset>
 
-        <div id="gpu-field" class="field" hidden>
-          <label for="gpu">Graphics card memory (GB)</label>
-          <input id="gpu" type="number" inputmode="decimal" min="1" max="1024" step="any" aria-describedby="gpu-error">
+        <fieldset id="gpu-field" hidden>
+          <legend>Memory on the graphics card</legend>
+          <div class="pills sizes">
+              <label class="pill"><input type="radio" name="gpu-size" value="4"><span>4</span></label>
+              <label class="pill"><input type="radio" name="gpu-size" value="6"><span>6</span></label>
+              <label class="pill"><input type="radio" name="gpu-size" value="8"><span>8</span></label>
+              <label class="pill"><input type="radio" name="gpu-size" value="10"><span>10</span></label>
+              <label class="pill"><input type="radio" name="gpu-size" value="12"><span>12</span></label>
+              <label class="pill"><input type="radio" name="gpu-size" value="16"><span>16</span></label>
+              <label class="pill"><input type="radio" name="gpu-size" value="24"><span>24</span></label>
+              <label class="pill"><input type="radio" name="gpu-size" value="32"><span>32</span></label>
+          </div>
+          <label class="amount">Or type it <input id="gpu" type="number" inputmode="decimal" min="1" max="1024" step="any" aria-describedby="gpu-error"> GB</label>
           <p id="gpu-error" class="error"></p>
-        </div>
+        </fieldset>
 
-        <div id="ram-field" class="field" hidden>
-          <label for="ram">Computer memory, or RAM (GB)</label>
-          <input id="ram" type="number" inputmode="decimal" min="1" max="1024" step="any" aria-describedby="ram-error">
+        <fieldset id="ram-field" hidden>
+          <legend>Computer memory (RAM)</legend>
+          <div class="pills sizes">
+              <label class="pill"><input type="radio" name="ram-size" value="8"><span>8</span></label>
+              <label class="pill"><input type="radio" name="ram-size" value="16"><span>16</span></label>
+              <label class="pill"><input type="radio" name="ram-size" value="24"><span>24</span></label>
+              <label class="pill"><input type="radio" name="ram-size" value="32"><span>32</span></label>
+              <label class="pill"><input type="radio" name="ram-size" value="48"><span>48</span></label>
+              <label class="pill"><input type="radio" name="ram-size" value="64"><span>64</span></label>
+              <label class="pill"><input type="radio" name="ram-size" value="96"><span>96</span></label>
+              <label class="pill"><input type="radio" name="ram-size" value="128"><span>128</span></label>
+          </div>
+          <label class="amount">Or type it <input id="ram" type="number" inputmode="decimal" min="1" max="1024" step="any" aria-describedby="ram-error"> GB</label>
           <p id="ram-error" class="error"></p>
-        </div>
+        </fieldset>
 
-        <div id="ram-type-field" class="field" hidden>
-          <label for="ram-type">RAM type</label>
-          <select id="ram-type">
-            <option value="">Not sure</option>
-            <option value="ddr4">DDR4</option>
-            <option value="ddr5">DDR5</option>
-          </select>
-        </div>
+        <fieldset id="ram-type-field" hidden>
+          <legend>RAM type</legend>
+          <div class="pills">
+            <label class="pill"><input type="radio" name="ram-type" value="" checked><span>Not sure</span></label>
+            <label class="pill"><input type="radio" name="ram-type" value="ddr4"><span>DDR4</span></label>
+            <label class="pill"><input type="radio" name="ram-type" value="ddr5"><span>DDR5</span></label>
+          </div>
+        </fieldset>
 
         <details class="help">
           <summary>Where do I find these?</summary>
@@ -77,27 +99,26 @@
           <p><strong>macOS:</strong> open the Apple menu, then About This Mac. It shows the chip and memory.</p>
           <p><strong>Linux:</strong> run <code>free -h</code> for RAM. With an NVIDIA card, run <code>nvidia-smi</code> for its memory.</p>
         </details>
-      </fieldset>
+        <p class="hint">Your answers stay in this page. Nothing is saved or sent.</p>
+        <a id="peek" class="peek" href="#fit">See the results</a>
+      </section>
 
-      <fieldset>
-        <legend>2. Your task</legend>
-        <div class="choices">
-          <label><input type="radio" name="task" value="chat"> <span>Everyday chat and writing <small>Questions, emails, ideas</small></span></label>
-          <label><input type="radio" name="task" value="coding"> <span>Coding help <small>Explaining and writing code</small></span></label>
-          <label><input type="radio" name="task" value="documents"> <span>Long documents <small>Reports of about 18,000 words</small></span></label>
-          <label><input type="radio" name="task" value="images"> <span>Understanding images <small>Photos, charts, screenshots</small></span></label>
+      <section id="fit" class="fit" aria-label="Results" tabindex="-1">
+        <fieldset class="sheet tasks">
+          <legend>What would you use it for?</legend>
+          <div class="tiles">
+          <label class="tile"><input type="radio" name="task" value="chat" checked><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M5 4h22v13H15l-5 4v-4H5zM10 9h12M10 12.5h8"/></svg><span>Everyday chat <small>Questions, emails, ideas</small> <small class="task-result" id="task-chat"></small></span></label>
+          <label class="tile"><input type="radio" name="task" value="coding"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M11 6l-6 6 6 6M21 6l6 6-6 6M18 4l-4 16"/></svg><span>Coding help <small>Explaining and writing code</small> <small class="task-result" id="task-coding"></small></span></label>
+          <label class="tile"><input type="radio" name="task" value="documents"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M9 2h10l5 5v15H9zM19 2v5h5M12.5 11h8M12.5 14.5h8M12.5 18h5"/></svg><span>Long documents <small>Reports of about 18,000 words</small> <small class="task-result" id="task-documents"></small></span></label>
+          <label class="tile"><input type="radio" name="task" value="images"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M4 4h24v16H4zM4 17l7-7 6 6 4-4 7 6M21.5 8.5h.1"/></svg><span>Images <small>Photos, charts, screenshots</small> <small class="task-result" id="task-images"></small></span></label>
+          </div>
+        </fieldset>
+        <p id="announce" class="visually-hidden" role="status"></p>
+        <div id="results">
+          <noscript><p class="sheet">InferFit needs JavaScript to do its calculations in your browser.</p></noscript>
         </div>
-      </fieldset>
-      <p class="private">Your answers stay in this page. Nothing is saved or sent.</p>
+      </section>
     </form>
-
-    <section id="fit" aria-labelledby="fit-title" tabindex="-1">
-      <h2 id="fit-title">3. Your fit</h2>
-      <p id="announce" class="visually-hidden" role="status"></p>
-      <div id="results">
-        <noscript><p class="panel">InferFit needs JavaScript to do its calculations in your browser.</p></noscript>
-      </div>
-    </section>
   </main>
 
   <div class="wrap notes">
@@ -112,12 +133,15 @@
       <p>Models that pass are ordered by comfort first, then by the publisher's stated purpose, then by spare memory. Only then does size count, as a rough stand-in for ability. It is not a measure of quality.</p>
       <details>
         <summary>The calculation</summary>
+        <p>We count memory in GiB, the unit behind the “GB” in computer memory. 1 GiB is about 1.07 billion bytes.</p>
         <p><strong>Memory needed</strong> = model file + image file, for image tasks + conversation memory + 0.5 GiB working space.</p>
         <p><strong>Memory available</strong> = 70% of memory on a Mac. On other computers, graphics card memory less 1 GiB, plus RAM less 4 GiB for the system.</p>
-        <p><strong>Writing speed</strong> starts from a published result for your device on one reference model, Llama 2 7B. We scale it by how much data each model reads for every token. A token is about three-quarters of a word.</p>
+        <p><strong>Writing speed</strong> starts from a published result for your device on one reference model, Llama 2 7B. We scale it by how much data each model reads for every token. A token is about three-quarters of a word. Most people read about 5.3 tokens a second.</p>
         <p><strong>Wait</strong> is the time to read a typical prompt: 500 tokens for chat, 4,000 for code and 24,000 for long documents. It is unknown for images, and when part of the model runs from RAM.</p>
         <p>We set the ranges from 12 published results for the gpt-oss models. Community tests of four other models on an M5 Max set the slowest prompt speed for M5 chips. Ranges for other kinds of model, AMD cards and RAM are assumptions.</p>
       </details>
+      <h3>How results become advice</h3>
+      <p>Each insight follows a fixed rule applied to these results. For upgrades, we run the whole assessment again on the changed computer and compare the two. No AI service writes any of it.</p>
       <h3>What the labels mean</h3>
       <dl id="status-meanings" class="meanings"></dl>
     </section>

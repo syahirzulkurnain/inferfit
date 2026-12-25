@@ -1,6 +1,6 @@
-# InferFit plan, v0.1.0-beta
+# InferFit plan, v0.1.1-beta
 
-InferFit recommends the most practical local AI model for a computer and a task. It does not recommend the biggest model the computer can load.
+InferFit shows which local AI models suit a computer and a task, and recommends the most practical one. It does not recommend the biggest model the computer can load.
 
 Sources were checked on 2026-12-24. Model and device figures are in `data/catalogue.json`, each with a source and a status: **verified** (read from the linked source), **estimated** (calculated or judged by us) or **unknown**. Constants marked *assumption* below are our choices.
 
@@ -119,7 +119,7 @@ Keep models that run, are comfortable, acceptable or borderline, and have strong
 4. If comfortable, more parameters first. Otherwise, higher slow-end speed first.
 5. More parameters first.
 
-Parameter count stands in for ability only among models that are already comfortable. The page must say so. Show the first model and up to two alternatives. If the first is borderline, title it "Worth trying", not "Recommended". Then name the loadable model with the most parameters, if it differs, and say what ruled it out.
+Parameter count stands in for ability only among models that are already comfortable. The page must say so. Show the first model and up to two alternatives. If the first is borderline, title it "Worth trying first", not "Best match". Then name the loadable model with the most parameters, if it differs, and say what ruled it out.
 
 ### Worked examples
 
@@ -148,23 +148,66 @@ Three computers, `chat`:
 
 On the same M1, `documents` changes the answer. Gemma 4 E4B could take 111 to 345 s to read the prompt, so nothing is better than borderline.
 
-## 3. MVP
+### Insights
 
-### Screen and flow
+`js/insights.js` turns results into findings, and `js/words.js` writes the sentences. Each finding follows from one of these rules. No AI service is used.
 
-One page, three steps:
+**Level of each model**, first match wins:
 
-1. **Your computer.** Choose the type, device and memory. Each field says where to find the value on Windows, macOS or Linux. The device list starts at "Choose one", and there are no results until a device or "Not listed" is chosen. No automatic detection: browsers [round the memory figure](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/deviceMemory) and may hide the GPU. A wrong guess would be worse than one question.
-2. **Your task.** Four cards: everyday chat and writing, coding help, long documents, understanding images.
-3. **Your fit.**
-   - The recommendation, with its four verdicts, a memory bar, speed range, wait, licence, model file size and model link. It names the computer it was worked out for.
-   - Ollama steps: the command, then `/set parameter num_ctx` with the task's context. Ollama's [default](https://docs.ollama.com/context-length) can be as low as 4k.
-   - "Why not something bigger?"
-   - Up to two alternatives.
-   - All 16 models in a table with the four verdicts. Each row opens to show the calculation, statuses and sources.
-   - If nothing fits, say what is short. If speed is unknown, list what runs without a top pick.
+| Level | Rule |
+|---|---|
+| Too big | It cannot run |
+| Not for this task | Evidence is "none" |
+| Speed unknown | Usable is unknown |
+| Too slow | Usable is "no" |
+| Worth a try | Usable is borderline |
+| Should work well | Usable is comfortable or acceptable |
+
+**Why a model is borderline.** Every cause that applies is stated: part or all of it uses RAM; the slow end of its speed is below the task's minimum; the wait is unknown; the longest wait is over the limit.
+
+**What this means**
+
+| Finding | Rule |
+|---|---|
+| Pace | Slow-end speed ÷ 5.3 tok/s reading pace. A 300-word answer is 400 tokens, timed at both ends of the range. The borderline causes follow, or the longest wait |
+| Memory | Budget − need for the first choice. "Tight squeeze" if the fit is tight |
+| Bigger models | The reason the largest loadable model lost, from the ranking rules above |
+| Other tasks | The assessment run for each of the other three tasks |
+| What stands in the way | If nothing is usable: how many models are too big, too slow or not for this task |
+| RAM type | If only the RAM type is missing: the assessment run with DDR4 and with DDR5 |
+| Fits on the card | If the card's speed is unknown: how many models fit entirely on it |
+
+**Would an upgrade help?** The whole assessment is run again with one part changed, and the counts and first choice are compared.
+
+- RAM: the next of 8, 16, 32, 64 and 128 GB. For a Mac this means choosing another Mac.
+- Graphics card: the smallest listed memory that adds at least 4 GB, then the slowest such card, so that the step is modest. An AMD owner gets an AMD card, everyone else an NVIDIA card.
+- No upgrade is shown if the speed is unknown, because there is nothing to compare.
+- First match wins: more or fewer models that should work well, more that are worth a try, a different first choice, no change.
+
+**Next steps.** The lighter model offered is the best-ranked one that is both faster and smaller than the first choice. If the speed is unknown, the first test is the smallest model that fits, and the page says that this is not a ranking.
+
+## 3. The page
+
+### Layout and flow
+
+One page with no steps to complete. Controls are on the left and results on the right, or below on narrow screens.
+
+- **On arrival** the page shows a full result for an Apple M4 with 16 GB, labelled "Example only" and "not your computer". No computer is selected, and no commands are given for the example. The only preselected answer is the task, everyday chat.
+- **Your computer.** Choose the kind, then the card or chip, then memory, all with buttons. Memory can also be typed. A help section says where to find each value on Windows, macOS and Linux. Results wait until the card or chip and the memory are known. No automatic detection: browsers [round the memory figure](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/deviceMemory) and may hide the GPU. A wrong guess would be worse than a question.
+- **Task.** Four buttons: everyday chat, coding help, long documents, images. Each shows its own result for this computer.
+- **Results**, in this order:
+  - Overview: how many models should work well, are worth a try, or do not fit.
+  - Best match, only if a model is comfortable or acceptable. It shows memory used, writing speed against reading pace, speed range, wait, download size and licence. A button plays sample text at the slow end of the speed.
+  - Up to two alternatives. If the speed is unknown, up to three models that fit, smallest first, and no best match.
+  - What this means, and whether an upgrade would help.
+  - Next steps: install Ollama, the start command, then `/set parameter num_ctx` with the task's context. Ollama's [default](https://docs.ollama.com/context-length) can be as low as 4k.
+  - All 16 models as bars against the memory available. Each opens to show the four questions, the calculation, statuses and sources.
 
 If the model can write hidden reasoning (`thinking` is `on`, `optional` or `off`), say that answers can take longer than the figures suggest, because Ollama turns it on for models that support it. Give the option that turns it off, `--think=false`. The gpt-oss models can only shorten it, with `--think=low`. Results update when an input changes. A Method section explains the formulas and limits.
+
+### Design
+
+The subject is fitting, so the page borrows from a tailor's workroom: a green cutting mat, white sheets and a yellow tape measure. The tape marks memory wherever memory is drawn, and yellow also marks a chosen button. Fonts are the ones already on the visitor's device. Bars grow once when results change, and stay still if the visitor asks for reduced motion.
 
 It must work at 360 px width and by keyboard, with visible focus, labelled fields and readable contrast. Verdicts use words and symbols as well as colour.
 
@@ -176,9 +219,12 @@ Plain HTML, CSS and JavaScript modules. No framework, build step, package, web f
 index.html
 css/style.css
 js/assess.js      calculation and ranking only, no page access
-js/app.js         form and results
+js/insights.js    rules for findings and upgrades
+js/words.js       sentences
+js/app.js         controls and results
 data/catalogue.json
 tests/assess.test.js
+tests/insights.test.js
 tests/browser.js            page check in real Chrome
 .github/workflows/check.yml runs both on pull requests
 ```
@@ -246,7 +292,13 @@ Rules and page:
 | 20 | Every catalogue figure | Has a status. Verified and estimated figures have a source that resolves to a link |
 | 21 | Network panel while using the page | Requests only to the site itself |
 | 22 | 360 px width, and keyboard only | No sideways page scroll. Every step can be completed |
-| 23 | Case 13 result title | "Worth trying", not "Recommended" |
+| 23 | Case 13 result title | "Worth trying first", not "Best match" |
 | 24 | A type is chosen, but no card or chip | A request to choose one, and no result |
+| 25 | The page opens | A result labelled as an example, no computer selected, no commands |
+| 26 | Every listed device, with several memory sizes and every task | Each borderline result states a cause. Every sentence is complete |
+| 27 | Upgrades | Same counts and first choice as assessing the changed computer directly |
+| 28 | Card "Not listed", 12 GB, 16 GB RAM | "Speed unknown", models smallest first, no best match, no upgrades |
+| 29 | Text on the page | Contrast of at least 4.5 to 1 |
+| 30 | Reduced motion is set | Nothing moves, and the pace button is hidden |
 
 The expected values come from a separate throwaway calculation of this method. The byte totals in cases 1 and 2 were also worked by hand above. If a build disagrees, check the formulas here first.

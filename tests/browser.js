@@ -1,4 +1,4 @@
-// Checks the page in real Chrome, using the keyboard only. Needs Node 22 and Chrome, and no packages.
+// Checks the page in real Chrome, using the keyboard only, and measures the contrast of its text. Needs Node 22 and Chrome, and no packages.
 // Run: node tests/browser.js [folder for screenshots]
 // Chrome is driven through its DevTools protocol: https://chromedevtools.github.io/devtools-protocol/
 import assert from 'node:assert/strict';
@@ -13,20 +13,54 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const screenshots = process.argv[2] ?? 'screenshots';
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const WIDTHS = { desktop: 1280, tablet: 1000, phone: 360 };
+const WIDTHS = { desktop: 1280, tablet: 800, phone: 360 };
+// Each case lists the controls to use, in page order, then what the result must and must not say.
 const CASES = [
   {
+    name: 'landing',
+    steps: [],
+    expected: ['Example only.', 'not your computer', 'Best match for everyday chat', 'Choose your own computer'],
+    absent: ['ollama run'],
+    announced: 'Example.',
+  },
+  {
     name: 'recommended',
-    type: 'nvidia', device: 'rtx-3060', ram: '32', ramType: 'ddr4', task: 'chat',
-    expected: ['Recommended for everyday chat', 'Ministral 3 14B', '/set parameter num_ctx 8192'],
+    steps: [['type', 'nvidia'], ['device', 'rtx-3060'], ['ram-size', '32'], ['ram-type', 'ddr4']],
+    expected: ['10 of 16 models should work well on your computer', 'Best match for everyday chat', 'Ministral 3 14B',
+      'ollama run ministral-3:14b', '/set parameter num_ctx 8192', 'NVIDIA RTX 5060 Ti with 16 GB'],
+    absent: ['Example'],
+    announced: 'Ministral 3 14B',
   },
   {
     name: 'worth-trying',
-    type: 'none', ram: '16', ramType: 'ddr4', task: 'chat',
-    expected: ['Worth trying for everyday chat', 'Gemma 4 E2B'],
+    steps: [['type', 'none'], ['ram-size', '16'], ['ram-type', 'ddr4']],
+    expected: ['Worth trying first for everyday chat', 'Gemma 4 E2B', 'we do not know how long you would wait', '--think=false'],
+    absent: ['Best match for everyday chat'],
+    announced: 'Gemma 4 E2B',
   },
-  { name: 'invalid-zero', type: 'apple', device: 'm1', ram: '0', task: 'chat', invalid: true },
-  { name: 'invalid-text', type: 'apple', device: 'm1', ram: 'e', task: 'chat', invalid: true },
+  {
+    name: 'documents',
+    steps: [['type', 'apple'], ['device', 'm1'], ['ram-size', '16'], ['task', 'documents']],
+    expected: ['Worth trying first for long documents', 'the first word could take up to', '/set parameter num_ctx 32768'],
+    absent: ['Example'],
+    announced: 'Worth trying first',
+  },
+  {
+    name: 'not-listed',
+    steps: [['type', 'nvidia'], ['device', 'not-listed'], ['gpu', '12'], ['ram', '16']],
+    expected: ['we cannot say how fast', 'speed unknown', 'This is not a ranking', 'would fit entirely on the graphics card'],
+    absent: ['Best match', 'Worth trying first', 'Would an upgrade help?'],
+    announced: 'we cannot say how fast',
+  },
+  {
+    name: 'too-small',
+    steps: [['type', 'none'], ['ram', '4'], ['ram-type', 'ddr4']],
+    expected: ['need more memory than your computer can spare', 'What you can do', '8 GB of RAM'],
+    absent: ['Best match for', 'ollama run'],
+    announced: 'need more memory',
+  },
+  { name: 'invalid-zero', steps: [['type', 'apple'], ['device', 'm1'], ['ram', '0'], ['task', 'coding']], isInvalid: true },
+  { name: 'invalid-text', steps: [['type', 'apple'], ['device', 'm1'], ['ram', 'e'], ['task', 'coding']], isInvalid: true },
 ];
 
 // Web server for the page
@@ -111,13 +145,14 @@ async function waitFor(expression) {
 
 // Keyboard
 
-const KEYS = { Tab: ['Tab', 9], ArrowDown: ['ArrowDown', 40], ' ': ['Space', 32] };
+const KEYS = { Tab: ['Tab', 9], ArrowDown: ['ArrowDown', 40], Enter: ['Enter', 13], ' ': ['Space', 32] };
 
 async function press(key) {
   const [code, number] = KEYS[key] ?? [undefined, key.toUpperCase().charCodeAt(0)];
   const details = { key, code, windowsVirtualKeyCode: number };
-  const text = key.length === 1 ? { text: key } : {};
-  await send('Input.dispatchKeyEvent', { type: key.length === 1 ? 'keyDown' : 'rawKeyDown', ...details, ...text });
+  const text = key === 'Enter' ? '\r' : key;
+  const typed = text.length === 1 ? { type: 'keyDown', text } : { type: 'rawKeyDown' };
+  await send('Input.dispatchKeyEvent', { ...details, ...typed });
   await send('Input.dispatchKeyEvent', { type: 'keyUp', ...details });
 }
 
@@ -146,36 +181,78 @@ async function pickRadio(name, value) {
   await pressUntil('ArrowDown', `document.querySelector('input[name="${name}"]:checked')?.value === '${value}'`);
 }
 
-async function pickOption(id, value) {
-  await tabTo(`#${id}`);
-  await pressUntil('ArrowDown', `document.getElementById('${id}').value === '${value}'`);
-}
-
-async function fillForm(example) {
-  await pickRadio('type', example.type);
-  if (example.device) await pickOption('device', example.device);
-  await tabTo('#ram');
-  for (const digit of example.ram) await press(digit);
-  if (example.ramType) await pickOption('ram-type', example.ramType);
-  await pickRadio('task', example.task);
+async function useControls(steps) {
+  for (const [control, value] of steps) {
+    if (['gpu', 'ram'].includes(control)) {
+      await tabTo(`#${control}`);
+      for (const digit of value) await press(digit);
+    } else {
+      await pickRadio(control, value);
+    }
+  }
 }
 
 // Checks
 
-async function checkResult({ expected, invalid }) {
-  const resultText = "document.querySelector('#results').innerText";
-  if (invalid) {
+async function checkResult({ expected, absent, announced, isInvalid }) {
+  if (isInvalid) {
     await waitFor("document.querySelector('#ram-error').textContent.startsWith('Enter your computer memory')");
     assert.equal(await evaluate("document.querySelector('#ram').getAttribute('aria-invalid')"), 'true');
     assert.equal(await evaluate("document.querySelector('.pick')"), null);
     return;
   }
-  await waitFor("document.querySelector('.pick') !== null");
-  const text = await evaluate(resultText);
+  await waitFor(`document.querySelector('#announce').textContent.includes('${announced}')`);
+  const text = await evaluate("document.querySelector('#results').innerText");
   for (const phrase of expected) assert.ok(text.includes(phrase), `The result does not say "${phrase}"`);
-  assert.ok(await evaluate("[...document.querySelectorAll('.pick .part')].every((part) => part.offsetWidth > 0)"),
-    'The memory bar is not drawn');
-  await waitFor(`document.querySelector('#announce').textContent.includes('${expected[1]}')`);
+  for (const phrase of absent) assert.ok(!text.includes(phrase), `The result should not say "${phrase}"`);
+  assert.equal(await evaluate("document.querySelectorAll('.all details').length"), 16);
+  assert.ok(await evaluate("[...document.querySelectorAll('.part, .need, .pace-range')].every((bar) => bar.offsetWidth > 0)"),
+    'A bar is not drawn');
+}
+
+// Opens the first model and plays the pace sample, by keyboard.
+async function checkResultControls() {
+  await tabTo('.show-pace');
+  await press('Enter');
+  await waitFor("document.querySelector('.sample').textContent.startsWith('This is roughly how fast')");
+  await tabTo('.all summary');
+  await press('Enter');
+  await waitFor("document.querySelector('.all details').open && document.querySelector('.all details table').offsetHeight > 0");
+}
+
+// Lists visible text whose contrast with the nearest solid background is below 4.5 to 1.
+function findLowContrast() {
+  const channels = (color) => color.match(/[\d.]+/g).map(Number);
+  const luminance = (color) => {
+    const [r, g, b] = channels(color).slice(0, 3)
+      .map((value) => value / 255)
+      .map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const backgroundOf = (element) => {
+    const color = getComputedStyle(element).backgroundColor;
+    return (channels(color)[3] ?? 1) === 1 ? color : backgroundOf(element.parentElement);
+  };
+  const low = new Set();
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const element = walker.currentNode.parentElement;
+    if (!walker.currentNode.data.trim() || !element.checkVisibility()) continue;
+    const [dark, light] = [getComputedStyle(element).color, backgroundOf(element)].map(luminance).sort((a, b) => a - b);
+    const contrast = (light + 0.05) / (dark + 0.05);
+    if (contrast < 4.5) low.add(`${contrast.toFixed(2)}: ${walker.currentNode.data.trim().slice(0, 40)}`);
+  }
+  return [...low];
+}
+
+// Jumps to the end of any movement, so that colours and sizes are final.
+async function finishMotion() {
+  await evaluate('document.getAnimations().forEach((animation) => animation.finish())');
+}
+
+async function checkContrast() {
+  await finishMotion();
+  assert.deepEqual(await evaluate(`(${findLowContrast})()`), [], 'Text is hard to read');
 }
 
 async function checkWidth(width, when) {
@@ -185,6 +262,7 @@ async function checkWidth(width, when) {
 
 // Chrome cannot capture much more than 16,000 px at once, so very long pages are cut there.
 async function saveScreenshot(name, width) {
+  await finishMotion();
   const { cssContentSize } = await send('Page.getLayoutMetrics');
   const { data } = await send('Page.captureScreenshot', {
     captureBeyondViewport: true,
@@ -196,14 +274,26 @@ async function saveScreenshot(name, width) {
 async function checkCase(example, size, width) {
   await send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: size === 'phone' });
   await send('Page.navigate', { url: `${site}/?${example.name}-${size}` });
-  await waitFor(`location.search === '?${example.name}-${size}' && document.querySelector('.waiting') !== null`);
-  await fillForm(example);
+  await waitFor(`location.search === '?${example.name}-${size}' && document.querySelector('.example') !== null`);
+  await useControls(example.steps);
   await checkResult(example);
+  await checkContrast();
   await saveScreenshot(`${example.name}-${size}`, width);
   await checkWidth(width, 'with details closed');
+  if (example.name === 'recommended') await checkResultControls();
   await evaluate("document.querySelectorAll('details').forEach((details) => { details.open = true; })");
   await checkWidth(width, 'with details open');
+  await checkContrast();
   if (example.name === 'recommended') await saveScreenshot(`details-open-${size}`, width);
+}
+
+// With reduced motion, nothing may move after a change.
+async function checkReducedMotion() {
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  await send('Page.navigate', { url: `${site}/?reduced-motion` });
+  await waitFor("location.search === '?reduced-motion' && document.querySelector('.pick') !== null");
+  assert.equal(await evaluate('document.getAnimations().length'), 0, 'Something still moves');
+  assert.equal(await evaluate("document.querySelector('.show-pace').offsetHeight"), 0);
 }
 
 // Proves that the content policy blocks other sites, and that this script notices when it does.
@@ -226,6 +316,8 @@ async function run() {
       console.log(`Passed: ${example.name}, ${size}`);
     }
   }
+  await checkReducedMotion();
+  console.log('Passed: reduced motion');
   assert.ok(requests.includes(`${site}/data/catalogue.json`), 'The request log is not working');
   assert.deepEqual(requests.filter((url) => new URL(url).origin !== site), [], 'The page contacted another site');
   assert.deepEqual(problems, [], 'Chrome reported errors');
