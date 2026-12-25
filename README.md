@@ -1,17 +1,17 @@
 # InferFit
 
-Find your AI fit. InferFit helps you choose a local AI model that your computer can use well for your task. It does not simply pick the biggest model that loads.
+Which AI models fit your computer? Choose your hardware with a few buttons, and InferFit shows which models should run well on it, what that means for you and what to try next. It does not simply pick the biggest model that loads.
 
 For each of 16 models it answers four questions:
 
 1. **Can it load?** Do the model file and a short conversation fit in memory?
 2. **Can it run?** Does it still fit with a conversation long enough for the task?
-3. **Is it usable?** Does it write fast enough, without a long wait for the first word?
+3. **Is it usable?** Does it write fast enough, without a long wait before it starts?
 4. **Is it suitable?** Does the publisher say it is meant for this kind of task?
 
-It then recommends one model, explains why the largest one that loads was not chosen, and shows the source of each figure.
+It names a best match only if one should work well. It also explains why the largest model that loads was not chosen, works out whether an upgrade would help, and shows the source of each figure. Until you choose a computer, the page shows a labelled example.
 
-Status: v0.1.0-beta, a prerelease for testing.
+Status: v0.1.1-beta, a prerelease for testing.
 
 ## Run it
 
@@ -33,7 +33,7 @@ With [Bun](https://bun.sh):
 bun test tests/
 ```
 
-Node 22 can run the same tests with `node --test`. The tests cover memory, fit limits, speed and wait, usable limits, ranking, input checks and the reasons shown for larger models. Case numbers match [docs/plan.md](docs/plan.md).
+Node 22 can run the same tests with `node --test`. The tests cover memory, fit limits, speed and wait, usable limits, ranking, input checks, the reasons shown for larger models, the rules behind each insight and upgrade, and their exact wording. Case numbers match [docs/plan.md](docs/plan.md).
 
 To check the page itself, with Node 22 and Google Chrome:
 
@@ -41,7 +41,7 @@ To check the page itself, with Node 22 and Google Chrome:
 node tests/browser.js
 ```
 
-This completes the form by keyboard at desktop, tablet and phone widths. It fails on browser errors, requests to other sites and sideways scroll. Screenshots go to `screenshots/`. A GitHub Actions workflow runs both checks on pull requests.
+This uses the page by keyboard at desktop, tablet and phone widths. It fails on browser errors, requests to other sites, sideways scroll and text with too little contrast. Screenshots go to `screenshots/`. A GitHub Actions workflow runs both checks on pull requests.
 
 ## How it works
 
@@ -49,16 +49,19 @@ This completes the form by keyboard at desktop, tablet and phone widths. It fail
 - **Memory available** keeps some memory back for the system.
 - **Speed** is scaled from a published result for the chosen device on one reference model, and shown as a range.
 - **Ranking** puts comfortable speed first, then the publisher's stated purpose, then spare memory. Size comes after that, as a rough stand-in for ability.
-- If there is no speed figure for a computer, InferFit says so and makes no top pick.
+- If there is no speed figure for a computer, InferFit says so and names no best match.
+- **Insights** follow fixed rules applied to the results. **Upgrades** are the same assessment run again on the changed computer. No AI service is used.
 
 Formulas, assumptions and worked examples are in [docs/plan.md](docs/plan.md).
 
 | File | Purpose |
 |---|---|
 | `js/assess.js` | Calculation and ranking |
-| `js/app.js` | Form and results |
+| `js/insights.js` | Rules for insights and upgrades |
+| `js/words.js` | Sentences |
+| `js/app.js` | Controls and results |
 | `data/catalogue.json` | Models, devices, figures and sources |
-| `tests/` | Calculation tests and the Chrome check |
+| `tests/` | Calculation and insight tests, and the Chrome check |
 
 ## Limitations
 
