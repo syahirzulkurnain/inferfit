@@ -75,7 +75,7 @@ Formulas, assumptions and worked examples are in [docs/plan.md](docs/plan.md).
 
 - The models have not been run on real hardware for this project. Speeds are estimates and fall as a conversation grows.
 - The speed ranges were set from published results for the gpt-oss models, plus four other models on one M5 Max. Ranges for other models, AMD cards and RAM are assumptions.
-- Graphics card speeds are for desktop cards. Laptop cards are slower.
+- Graphics card speeds are for desktop cards. The RTX 4060 is the exception: its speeds are from a laptop card, because no desktop result was found. Laptop cards are slower.
 - Ollama may use a shorter conversation than a result assumes. The page shows the setting to change.
 - Suitability is our reading of publishers' own statements. Quality is not scored.
 - The catalogue is small and was checked on 2026-12-24. It does not update itself.
